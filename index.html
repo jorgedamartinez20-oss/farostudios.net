@@ -247,6 +247,11 @@ p{margin:0}
 .pn2{background:var(--gris);color:var(--marfil)}
 .pn3{background:var(--oro);color:var(--pizarra)}
 .pn4{background:var(--marfil);color:var(--pizarra)}
+.pn5{background:var(--pizarra);color:var(--marfil);box-shadow:inset 0 0 0 1px rgba(184,160,106,.45)}
+.pn5 .ico{color:var(--oro)}
+/* el panel de dron queda antes de Academia sin cambiar el orden interno (los medios sv1–sv4 siguen igual) */
+.pn5{order:4}.pn4{order:5}
+@media (min-width:901px){#panels .panel[aria-expanded="false"] h3{white-space:normal;font-size:1.2rem;line-height:1.15}}
 .pn4 .go{background:var(--borgona);color:var(--marfil)}
 
 /* ===== Portafolio ===== */
@@ -900,12 +905,12 @@ html[data-page="academy"] .split{background:var(--marfil)}
 
 /* catálogo libro */
 .bk-wrap{position:relative;padding:10px 0 0;user-select:none;-webkit-user-select:none}
-.bk-stage{perspective:2400px;display:grid;place-items:center;padding:24px 0 10px;overflow:hidden}
-.book{position:relative;width:min(960px,100%);aspect-ratio:1.4/1;container-type:inline-size;transform-style:preserve-3d;transition:transform 1s var(--ease)}
+.bk-stage{perspective:2400px;display:grid;place-items:center;padding:34px 0 21px;overflow:hidden}
+.book{--ar:1.4;position:relative;width:min(960px,100%,max(300px,calc((100svh - 240px)*var(--ar))));aspect-ratio:var(--ar);container-type:inline-size;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.45,.05,.25,1)}
 .book[data-s="start"]{transform:translateX(-25%)}.book[data-s="end"]{transform:translateX(25%)}
 .leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.45,.05,.25,1);cursor:pointer}
 .leaf.t{transform:rotateY(-180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#F5F2EE;color:#252528;padding:7cqw 5.5cqw;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#F5F2EE;color:#252528;padding:7cqw 5.5cqw;box-shadow:0 12px 20px -16px rgba(0,0,0,.55)}
 .face.f{border-radius:0 8px 8px 0;background-image:linear-gradient(90deg,rgba(0,0,0,.18),transparent 7%)}
 .face.b{transform:rotateY(180deg);border-radius:8px 0 0 8px;background-image:linear-gradient(270deg,rgba(0,0,0,.18),transparent 7%)}
 .face.cover{background:linear-gradient(150deg,#8b1a2b,#5a1019);color:#F5F2EE;display:grid;place-items:center;text-align:center}
@@ -941,7 +946,7 @@ dialog.bkz::backdrop{background:#000}
 .bk-ctl svg{width:20px;height:20px}
 .bk-ctl span{min-width:150px;text-align:center;color:var(--muted);font-size:.9rem}
 .bk-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:14px}
-@media (max-width:640px){.book{aspect-ratio:1.12/1}.face{padding:6cqw 4.5cqw}.face p{font-size:2.7cqw}.face h4{font-size:6cqw}.face .pn{font-size:2.2cqw}.face.cover h4{font-size:10cqw}.face.cover p{font-size:3cqw}}
+@media (max-width:640px){.book{--ar:1.12}.face{padding:6cqw 4.5cqw}.face p{font-size:2.7cqw}.face h4{font-size:6cqw}.face .pn{font-size:2.2cqw}.face.cover h4{font-size:10cqw}.face.cover p{font-size:3cqw}}
 @media print{.bk-wrap{display:none}}
 
 /* recursos */
@@ -2434,6 +2439,7 @@ header.nav[data-side="academy"] .nav-links a.acc:hover{background:rgba(37,37,40,
     <symbol id="i-play" viewBox="0 0 24 24"><path class="ico-f" d="M8 5v14l11-7z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path class="ico-f" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
     <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></symbol>
+    <symbol id="i-drone" viewBox="0 0 24 24"><rect x="9.5" y="10" width="5" height="4" rx="1.2"/><path d="M9.8 10.8L6.4 7.6M14.2 10.8l3.4-3.2M9.8 13.2l-3.4 3.2M14.2 13.2l3.4 3.2"/><circle cx="5.2" cy="6.6" r="1.9"/><circle cx="18.8" cy="6.6" r="1.9"/><circle cx="5.2" cy="17.4" r="1.9"/><circle cx="18.8" cy="17.4" r="1.9"/></symbol>
     <symbol id="i-vid" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
@@ -2507,6 +2513,7 @@ header.nav[data-side="academy"] .nav-links a.acc:hover{background:rgba(37,37,40,
         <a class="svc" href="#servicios" style="--n:2" aria-label="Audio y sonido"><i class="svc-i"><svg class="ico"><use href="#i-mic"/></svg></i><span class="svc-g" role="tooltip"><b>Audio y sonido</b>Sonido en vivo, FOH y capacitación a iglesias.</span></a>
         <a class="svc" href="#audio" style="--n:3" aria-label="Producción musical"><i class="svc-i"><svg class="ico"><use href="#i-note"/></svg></i><span class="svc-g" role="tooltip"><b>Producción musical</b>Grabación, mezcla y máster de tu música.</span></a>
         <a class="svc" href="#servicios" style="--n:4" aria-label="Eventos"><i class="svc-i"><svg class="ico"><use href="#i-cal"/></svg></i><span class="svc-g" role="tooltip"><b>Eventos</b>Cobertura completa en foto, video y sonido.</span></a>
+        <a class="svc" href="#servicios" style="--n:6" aria-label="Cobertura aérea"><i class="svc-i"><svg class="ico"><use href="#i-drone"/></svg></i><span class="svc-g" role="tooltip"><b>Cobertura aérea</b>Foto y video con dron para inmobiliarias y más.</span></a>
         <a class="svc" href="#descargas-s" style="--n:5" aria-label="Iglesias y formación"><i class="svc-i"><svg class="ico"><use href="#i-church"/></svg></i><span class="svc-g" role="tooltip"><b>Iglesias y formación</b>Recursos gratuitos y capacitación.</span></a>
       </div>
       <div class="cta indent">
@@ -2550,6 +2557,7 @@ header.nav[data-side="academy"] .nav-links a.acc:hover{background:rgba(37,37,40,
         <button class="panel pn1" aria-expanded="true"><div class="in"><svg class="ico"><use href="#i-cam"/></svg><h3>Eventos sociales</h3><p>Fotografía y video para bodas, XV años, graduaciones y celebraciones.</p></div></button>
         <button class="panel pn2" aria-expanded="false"><div class="in"><svg class="ico"><use href="#i-vid"/></svg><h3>Corporativo</h3><p>Video para empresas, marcas, restaurantes y más. Producciones para radio, televisión y redes sociales.</p></div></button>
         <button class="panel pn3" aria-expanded="false"><div class="in"><svg class="ico"><use href="#i-mic"/></svg><h3>Audio</h3><p>Sonido para eventos, capacitación para iglesias y producción de álbumes musicales.</p></div></button>
+        <button class="panel pn5" aria-expanded="false"><div class="in"><svg class="ico"><use href="#i-drone"/></svg><h3>Cobertura aérea</h3><p>Foto y video con dron para inmobiliarias, proyectos de construcción, turismo, empresas y eventos. Tomas aéreas que muestran el espacio completo.</p></div></button>
         <button class="panel pn4" aria-expanded="false"><div class="in"><svg class="ico"><use href="#i-note"/></svg><h3>Academia</h3><p>Academia de música e idiomas.</p><span class="btn go" data-page-go="academy">Entrar a Academy</span></div></button>
       </div>
     </div>
@@ -2752,7 +2760,7 @@ header.nav[data-side="academy"] .nav-links a.acc:hover{background:rgba(37,37,40,
         </div>
 
         <div class="field"><span class="lab">¿Qué servicio necesitas?</span>
-          <div class="cats" role="radiogroup" aria-label="Servicio"><label class="cat"><input type="radio" name="categoria" value="Eventos sociales"><span class="cb"><svg class="ico"><use href="#i-heart"/></svg><span><b>Eventos sociales</b><small>Bodas, graduaciones, XV años y más</small></span></span></label><label class="cat"><input type="radio" name="categoria" value="Corporativo"><span class="cb"><svg class="ico"><use href="#i-vid"/></svg><span><b>Corporativo</b><small>Empresas y marcas</small></span></span></label><label class="cat"><input type="radio" name="categoria" value="Sonido y grabación de audio"><span class="cb"><svg class="ico"><use href="#i-mic"/></svg><span><b>Sonido y grabación de audio</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Producción musical"><span class="cb"><svg class="ico"><use href="#i-note"/></svg><span><b>Producción musical</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Locuciones comerciales"><span class="cb"><svg class="ico"><use href="#i-chat"/></svg><span><b>Locuciones comerciales</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Ilustración 2D y animación digital"><span class="cb"><svg class="ico"><use href="#i-layers"/></svg><span><b>Ilustración 2D y animación digital</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Servicios para iglesias"><span class="cb"><svg class="ico"><use href="#i-star"/></svg><span><b>Servicios para iglesias</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Otro servicio de Faro Studios"><span class="cb"><svg class="ico"><use href="#i-file"/></svg><span><b>Otro servicio de Faro Studios</b></span></span></label></div>
+          <div class="cats" role="radiogroup" aria-label="Servicio"><label class="cat"><input type="radio" name="categoria" value="Eventos sociales"><span class="cb"><svg class="ico"><use href="#i-heart"/></svg><span><b>Eventos sociales</b><small>Bodas, graduaciones, XV años y más</small></span></span></label><label class="cat"><input type="radio" name="categoria" value="Corporativo"><span class="cb"><svg class="ico"><use href="#i-vid"/></svg><span><b>Corporativo</b><small>Empresas y marcas</small></span></span></label><label class="cat"><input type="radio" name="categoria" value="Sonido y grabación de audio"><span class="cb"><svg class="ico"><use href="#i-mic"/></svg><span><b>Sonido y grabación de audio</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Producción musical"><span class="cb"><svg class="ico"><use href="#i-note"/></svg><span><b>Producción musical</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Locuciones comerciales"><span class="cb"><svg class="ico"><use href="#i-chat"/></svg><span><b>Locuciones comerciales</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Ilustración 2D y animación digital"><span class="cb"><svg class="ico"><use href="#i-layers"/></svg><span><b>Ilustración 2D y animación digital</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Cobertura aérea con dron"><span class="cb"><svg class="ico"><use href="#i-drone"/></svg><span><b>Cobertura aérea con dron</b><small>Inmobiliarias, proyectos y eventos</small></span></span></label><label class="cat"><input type="radio" name="categoria" value="Servicios para iglesias"><span class="cb"><svg class="ico"><use href="#i-star"/></svg><span><b>Servicios para iglesias</b></span></span></label><label class="cat"><input type="radio" name="categoria" value="Otro servicio de Faro Studios"><span class="cb"><svg class="ico"><use href="#i-file"/></svg><span><b>Otro servicio de Faro Studios</b></span></span></label></div>
         </div>
 
         <div class="grp">Fecha y hora del servicio</div>
@@ -2864,7 +2872,7 @@ header.nav[data-side="academy"] .nav-links a.acc:hover{background:rgba(37,37,40,
           <div class="rv-prog-s"><span class="s1"><em>1</em>Cotiza</span><span class="s2"><em>2</em>Agenda</span></div>
         </div>
         <div class="field"><span class="lab">¿Qué servicio necesitas?</span>
-          <div class="cats" role="radiogroup" aria-label="Servicio"><label class="cat"><input type="radio" name="qcat" value="Eventos sociales"><span class="cb"><svg class="ico"><use href="#i-heart"/></svg><span><b>Eventos sociales</b><small>Bodas, graduaciones, XV años y más</small></span></span></label><label class="cat"><input type="radio" name="qcat" value="Corporativo"><span class="cb"><svg class="ico"><use href="#i-vid"/></svg><span><b>Corporativo</b><small>Empresas y marcas</small></span></span></label><label class="cat"><input type="radio" name="qcat" value="Sonido y grabación de audio"><span class="cb"><svg class="ico"><use href="#i-mic"/></svg><span><b>Sonido y grabación de audio</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Producción musical"><span class="cb"><svg class="ico"><use href="#i-note"/></svg><span><b>Producción musical</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Locuciones comerciales"><span class="cb"><svg class="ico"><use href="#i-chat"/></svg><span><b>Locuciones comerciales</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Ilustración 2D y animación digital"><span class="cb"><svg class="ico"><use href="#i-layers"/></svg><span><b>Ilustración 2D y animación digital</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Servicios para iglesias"><span class="cb"><svg class="ico"><use href="#i-star"/></svg><span><b>Servicios para iglesias</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Otro servicio de Faro Studios"><span class="cb"><svg class="ico"><use href="#i-file"/></svg><span><b>Otro servicio de Faro Studios</b></span></span></label></div>
+          <div class="cats" role="radiogroup" aria-label="Servicio"><label class="cat"><input type="radio" name="qcat" value="Eventos sociales"><span class="cb"><svg class="ico"><use href="#i-heart"/></svg><span><b>Eventos sociales</b><small>Bodas, graduaciones, XV años y más</small></span></span></label><label class="cat"><input type="radio" name="qcat" value="Corporativo"><span class="cb"><svg class="ico"><use href="#i-vid"/></svg><span><b>Corporativo</b><small>Empresas y marcas</small></span></span></label><label class="cat"><input type="radio" name="qcat" value="Sonido y grabación de audio"><span class="cb"><svg class="ico"><use href="#i-mic"/></svg><span><b>Sonido y grabación de audio</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Producción musical"><span class="cb"><svg class="ico"><use href="#i-note"/></svg><span><b>Producción musical</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Locuciones comerciales"><span class="cb"><svg class="ico"><use href="#i-chat"/></svg><span><b>Locuciones comerciales</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Ilustración 2D y animación digital"><span class="cb"><svg class="ico"><use href="#i-layers"/></svg><span><b>Ilustración 2D y animación digital</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Cobertura aérea con dron"><span class="cb"><svg class="ico"><use href="#i-drone"/></svg><span><b>Cobertura aérea con dron</b><small>Inmobiliarias, proyectos y eventos</small></span></span></label><label class="cat"><input type="radio" name="qcat" value="Servicios para iglesias"><span class="cb"><svg class="ico"><use href="#i-star"/></svg><span><b>Servicios para iglesias</b></span></span></label><label class="cat"><input type="radio" name="qcat" value="Otro servicio de Faro Studios"><span class="cb"><svg class="ico"><use href="#i-file"/></svg><span><b>Otro servicio de Faro Studios</b></span></span></label></div>
         </div>
         <div class="field"><label for="qt-nombre">Tu nombre</label><input id="qt-nombre" autocomplete="name" maxlength="120"></div>
         <div class="row2">
@@ -3690,7 +3698,7 @@ function faroLibro(sfx){
   }
   function buildPdfBook(){
     build(pgs.map(q=>({h:'',p:'',ic:'i-file',img:q.url})));
-    bk.style.aspectRatio=(2*pgs[0].w/pgs[0].h).toFixed(4);   /* la proporción del libro sale del PDF: nada se recorta */
+    bk.style.setProperty('--ar',(2*pgs[0].w/pgs[0].h).toFixed(4));   /* la proporción del libro sale del PDF: nada se recorta */
     $$('.face',bk).forEach((f,i)=>{const q=pgs[i];if(q){f.classList.add('pdf');f.style.padding='0';$('.pgimg',f).style.backgroundImage='url('+q.url+')'}});
     bk.dataset.pdf='1';
   }
@@ -3807,7 +3815,7 @@ mountTesti($('#testi-s'),[
 (function(){
   /* BORRADOR: ajusta las respuestas a tus políticas reales */
   const Q=[
-   ['¿Qué servicios ofrecen?','Fotografía y video para eventos sociales (bodas, XV años, graduaciones), video corporativo y de marca, sonido en vivo, grabación y producción de música, y capacitación y recursos para iglesias y centros de formación.'],
+   ['¿Qué servicios ofrecen?','Fotografía y video para eventos sociales (bodas, XV años, graduaciones), video corporativo y de marca, cobertura aérea con dron (inmobiliarias, proyectos y eventos), sonido en vivo, grabación y producción de música, y capacitación y recursos para iglesias y centros de formación.'],
    ['¿Cómo cotizo mi proyecto?','Toca “Cotizar”, cuéntanos qué necesitas y te respondemos con una propuesta. También puedes escribirnos directo por WhatsApp.'],
    ['¿Cómo agendo una fecha?','Con “Agendar” eliges categoría, día y hora en el calendario. Necesitas el código de acceso que te damos al conversar tu proyecto y subir tu comprobante. Las fechas se reservan con al menos 7 días de anticipación.'],
    ['¿Qué formas de pago aceptan?','Aceptamos pago con tarjeta de crédito y cuotas con VisaLink. Consulta recargos y disponibilidad. También puedes confirmar otras formas de pago con nosotros por WhatsApp.'],
