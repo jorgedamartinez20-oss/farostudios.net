@@ -3755,7 +3755,7 @@ faroLibro('');faroLibro('2');
     w1.hidden=two;w2.hidden=!two;const w=two?w2:w1;w.classList.remove('cat-in');void w.offsetWidth;w.classList.add('cat-in');
     window[two?'loadCatalog2':'loadCatalog']&&window[two?'loadCatalog2':'loadCatalog']()};
   tabs.addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(b)show(b.dataset.cat)});
-  window.catTabs=function(){const has=!!SITE.catalogoPdf2||/[?&]ver=todo/.test(location.search);tabs.hidden=!has;if(!has&&w1.hidden)show('')};
+  window.catTabs=function(){const h1=!!SITE.catalogoPdf,h2=!!SITE.catalogoPdf2,all=/[?&]ver=todo/.test(location.search);tabs.hidden=!((h1&&h2)||all);if(h2&&!h1&&!all){if(!w2.dataset.auto){w2.dataset.auto='1';show('2')}}else if(!h2&&w1.hidden)show('')};
   window.catTabs();
 })();
 /* recursos gratis */
