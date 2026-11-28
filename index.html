@@ -2177,8 +2177,18 @@ html[data-page="academy"] .hero2,html[data-page="music"] .hero2,html[data-page="
     radial-gradient(60% 24% at 92% 30%,rgba(184,160,106,.14),transparent 70%),
     radial-gradient(60% 24% at 6% 62%,rgba(184,160,106,.12),transparent 70%),
     linear-gradient(180deg,var(--marfil) 0,var(--marfil) 6%,var(--a2) 20%,var(--marfil) 35%,var(--a2) 50%,var(--marfil) 64%,var(--a2) 78%,var(--marfil) 88%,var(--a3) 100%)}
-  #presentacion,#servicios,#portafolio,#porque,#audio,#catalogo,#descargas-s,#testimonios,#faq{--bg:transparent;--card:var(--a1);background-color:transparent;background-image:none;box-shadow:none}
+  #presentacion,#servicios,#portafolio,#porque,#audio,#catalogo,#descargas-s,#testimonios,#clientes-s,#faq{--bg:transparent;--card:var(--a1);background-color:transparent;background-image:none;box-shadow:none}
 }
+/* ===== Empresas con las que hemos trabajado ===== */
+#clientes-s[hidden]{display:none}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,233px),1fr));gap:21px}
+.cl-i{display:grid;place-items:center;aspect-ratio:1.618/1;padding:21px;border-radius:14px;border:1px solid rgba(37,37,40,.14);background:rgba(245,242,238,.95);color:#252528;box-shadow:0 2px 8px rgba(0,0,0,.12),0 10px 24px rgba(0,0,0,.08);text-align:center;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.cl-i:hover{transform:translateY(-4px);box-shadow:0 4px 12px rgba(0,0,0,.14),0 16px 32px rgba(0,0,0,.12)}
+.cl-i img{display:block;max-width:80%;max-height:80%;object-fit:contain}
+.cl-i b{font:400 clamp(1.1rem,2.2vw,1.45rem)/1.3 var(--body);letter-spacing:.02em}
+.cl-i.lg{gap:8px;grid-auto-flow:row;align-content:center}
+.cl-i.lg b{font-size:.95rem;opacity:.8}
+@media(max-width:560px){.cl-grid{grid-template-columns:repeat(2,1fr);gap:13px}.cl-i{padding:13px}}
 /* la tilde de PROPÓSITO no se corta: el renglón deja aire arriba sin mover el texto */
 .hero h1 .line{padding-top:.2em;margin-top:-.2em}
 </style>
@@ -2656,6 +2666,13 @@ header.nav[data-side="academy"] .nav-links a.acc:hover{background:rgba(37,37,40,
     <div class="wrap">
       <div class="sec-head"><div class="rule"></div><h2>Lo dicen nuestros clientes</h2></div>
       <div id="testi-s"></div>
+    </div>
+  </section>
+
+  <section class="sec pal-studios" id="clientes-s" hidden>
+    <div class="wrap">
+      <div class="sec-head"><div class="rule"></div><h2>Empresas con las que hemos trabajado</h2><p class="lead">Marcas que han confiado en Faro Studios.</p></div>
+      <div class="cl-grid" id="cl-grid"></div>
     </div>
   </section>
 
@@ -4938,6 +4955,15 @@ window.rebuildPortfolio&&window.rebuildPortfolio();
 <script>
 /* ===== v12 ===== */
 
+/* empresas con las que hemos trabajado: lee cl.N.n (nombre) e img cl-N (logo) desde Workspace > Sitio web; si no hay ninguna, la sección no se muestra */
+(function(){const _v=window.v12Config;
+  window.v12Config=function(){_v&&_v();
+    const X=SITE.x||{},sec=document.getElementById('clientes-s'),g=document.getElementById('cl-grid');if(!sec||!g)return;
+    const L=[];for(let n=1;n<=40;n++){const nm=X['cl.'+n+'.n'],lg=imgOf('cl-'+n);if(nm||lg)L.push({n:nm||'',l:lg})}
+    sec.hidden=!L.length;
+    g.innerHTML=L.map(c=>c.l?`<div class="cl-i lg"><img src="${escH(c.l)}" alt="${escH(c.n||'Logo de empresa')}" loading="lazy">${c.n?'<b>'+escH(c.n)+'</b>':''}</div>`:`<div class="cl-i"><b>${escH(c.n)}</b></div>`).join('')}
+})();
+
 /* textos editables desde el Workspace: recursos, producciones, reseñas */
 (function(){const _v=window.v12Config;
   window.v12Config=function(){_v&&_v();
@@ -5120,7 +5146,7 @@ window.rebuildPortfolio&&window.rebuildPortfolio();
       else if(k==='catalogoPdf')SITE.catalogoPdf=v;
       else if(k==='catalogoPdf2')SITE.catalogoPdf2=v;
       else if(k.startsWith('songs.')){SITE.songs=SITE.songs||{};SITE.songs[k.slice(6)]={spotify:v}}
-      else if(/^(rt|rd|at|aa|ay|ag|as|pv|pl|rv|tm|sv|cat|cat2|promo)\./.test(k)){SITE.x=SITE.x||{};SITE.x[k]=v}
+      else if(/^(rt|rd|at|aa|ay|ag|as|pv|pl|rv|tm|sv|cat|cat2|promo|cl)\./.test(k)){SITE.x=SITE.x||{};SITE.x[k]=v}
       else if(k.startsWith('txt.'))$$('[data-cfg="'+k.slice(4)+'"]').forEach(n=>{n.textContent=v});
     });
     if(WA!==oldWA)$$('a[href^="'+oldWA+'"]').forEach(a=>{a.href=WA+a.getAttribute('href').slice(oldWA.length)});
