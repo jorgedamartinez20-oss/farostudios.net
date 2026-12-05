@@ -43,6 +43,8 @@ input.t:focus{border-color:var(--ac)}
 .lb{position:fixed;inset:0;z-index:50;color:#F5F2EE;background:rgba(10,10,12,.96);display:flex;flex-direction:column}
 .lb .stage{flex:1;overflow:auto;display:grid;place-items:center;padding:1rem}.lb canvas{max-width:100%;max-height:100%;pointer-events:auto}
 .lb canvas.z{max-width:none;max-height:none;width:200%}
+.lb .btn.ghost{color:#F5F2EE;border:1px solid rgba(245,242,238,.5);background:rgba(245,242,238,.08)}.lb .btn:not(.ghost){background:#8B1A2A;color:#F5F2EE}
+.lbx{position:absolute;top:calc(.9rem + env(safe-area-inset-top));right:1rem;z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid rgba(245,242,238,.5);background:rgba(20,20,22,.6);color:#F5F2EE;font-size:1.15rem;cursor:pointer}
 .lb .row{display:flex;gap:.6rem;justify-content:center;padding:.8rem;flex-wrap:wrap}
 .mod{position:fixed;inset:0;z-index:60;background:rgba(60,20,28,.55);display:grid;place-items:center;padding:1rem}
 .mod .card{max-width:620px;width:100%;max-height:92vh;overflow:auto;background:var(--card)}
@@ -65,6 +67,7 @@ input.t:focus{border-color:var(--ac)}
 .info li b{display:block;font-size:.98rem}.info li span{color:var(--tm);font-size:.92rem}
 .info .btn{margin-top:1rem}
 @media(max-width:640px){.info{left:0;right:0;bottom:0;width:auto;max-height:82vh;border-radius:24px 24px 0 0;padding-bottom:calc(1.4rem + env(safe-area-inset-bottom));transform:translateY(100%)}.info.on{transform:none}.fab span{display:none}.fab{padding:.7rem}}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.6rem;margin:1rem 0;text-align:center}.mi{margin:0}.mi img,.mph{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;background:rgba(37,37,40,.08);box-shadow:0 4px 12px var(--sh)}.mi figcaption{font-size:.75rem;margin-top:.25rem;line-height:1.25;word-break:break-all}.mi figcaption b{display:block;font-size:.85rem}.mi figcaption span{color:var(--tm)}
 @media print{body *{display:none!important}}
 </style>
 </head>
@@ -157,7 +160,7 @@ function info(abre){
 function resta(){const ms=new Date(G.vence_en)-Date.now();if(ms<=0)return'0:00:00';const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function pinta(){
   APP.innerHTML=cab('<span class="tmr" id="tm"></span><button class="out" id="out" type="button">Salir</button>')+'<main class="wrap"><h2>Ronda de selección</h2><p class="mut">Tocar una fotografía para ampliarla y marcar con ✓ las elegidas. Al finalizar se muestra un resumen para confirmar.</p><div class="cols" id="cols"></div></main>'
-   +'<div class="bar"><div class="in"><div style="flex:1"><div id="cnt" class="mut"></div><b id="mon"></b></div><button class="btn oro" id="rev">Revisar y confirmar</button></div></div>';
+   +'<div class="bar"><div class="in"><div style="flex:1"><div id="cnt" class="mut"></div><b id="mon"></b></div><button class="btn oro" id="rev">Confirmar selección</button></div></div>';
   const cols=$('#cols'),io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);dibuja(x.target.querySelector('canvas'),x.target.dataset.id)}}),{rootMargin:'400px'});
   G.fotos.forEach(f=>{const d=document.createElement('div');d.className='ph'+(sel.has(f.id)?' on':'');d.dataset.id=f.id;
     d.innerHTML='<canvas width="'+(f.ancho||1000)+'" height="'+(f.alto||700)+'"></canvas><span class="nm">#'+num(f.orden)+'</span><button type="button" class="pick" aria-label="Elegir foto '+f.orden+'">✓</button>';
@@ -170,7 +173,7 @@ const cache=new Map();
 async function bmp(id){if(cache.has(id))return cache.get(id);const r=await llama({accion:'foto',foto:id});if(!r.ok){if(r._s===401)login('La sesión finalizó.');return null}
   const b=await createImageBitmap(await r.blob());cache.set(id,b);return b}
 async function dibuja(c,id){const b=await bmp(id);if(!b||!c)return;c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0)}
-function cuenta(){const n=sel.size;$('#cnt').textContent=n?n+(n===1?' foto elegida':' fotos elegidas'):'Ninguna foto elegida todavía';$('#mon').textContent=Q(n*G.precio);$('#rev').disabled=!n}
+function cuenta(){const n=sel.size;$('#cnt').textContent=n?'Carrito · '+n+(n===1?' fotografía':' fotografías'):'Carrito vacío';$('#mon').textContent=Q(n*G.precio);$('#rev').disabled=!n}
 async function alterna(id,nodo){
   const on=!sel.has(id);on?sel.add(id):sel.delete(id);nodo&&nodo.classList.toggle('on',on);cuenta();
   const j=await llama({accion:'elegir',foto:id,on});
@@ -179,40 +182,42 @@ async function alterna(id,nodo){
 }
 function lightbox(f){
   const d=document.createElement('div');d.className='lb';
-  d.innerHTML='<div class="stage"><canvas></canvas></div><div class="row"><button class="btn ghost" id="z">Acercar</button><button class="btn '+(sel.has(f.id)?'':'oro')+'" id="s"></button><button class="btn ghost" id="x">Cerrar</button></div>';
+  d.innerHTML='<button class="lbx" id="x" type="button" aria-label="Cerrar">✕</button><div class="stage"><canvas></canvas></div><div class="row"><button class="btn ghost" id="z" type="button">Acercar</button><button class="btn" id="s" type="button"></button></div>';
   document.body.append(d);const c=d.querySelector('canvas');bmp(f.id).then(b=>{if(b){c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0)}});
-  const lab=()=>{$('#s',d).textContent=sel.has(f.id)?'✓ Elegida · quitar':'Elegir foto #'+num(f.orden)+' · '+Q(G.precio)};lab();
-  $('#z',d).onclick=()=>c.classList.toggle('z');$('#x',d).onclick=()=>d.remove();
+  const lab=()=>{const on=sel.has(f.id),n=$('#s',d);n.textContent=on?'✓ En el carrito · quitar':'Agregar foto #'+num(f.orden);n.className='btn'+(on?' ghost':'')};lab();
+  $('#z',d).onclick=()=>{c.classList.toggle('z');$('#z',d).textContent=c.classList.contains('z')?'Alejar':'Acercar'};$('#x',d).onclick=()=>d.remove();
   $('#s',d).onclick=async()=>{await alterna(f.id,document.querySelector('.ph[data-id="'+f.id+'"]'));lab()};
 }
 
 /* ---------- orden de compra ---------- */
 function revisar(){
   const fotos=G.fotos.filter(f=>sel.has(f.id)),total=fotos.length*G.precio,m=document.createElement('div');m.className='mod';
-  m.innerHTML='<div class="card"><h2>Confirmación de la selección</h2><p>Elijo <b>'+fotos.length+'</b> '+(fotos.length===1?'fotografía':'fotografías')+' a <b>'+Q(G.precio)+'</b> cada una, por un total de <b>'+Q(total)+'</b>.</p>'
+  m.innerHTML='<div class="card"><h2>Confirmar selección</h2><p>Elijo <b>'+fotos.length+'</b> '+(fotos.length===1?'fotografía':'fotografías')+' a <b>'+Q(G.precio)+'</b> cada una, por un total de <b>'+Q(total)+'</b>.</p>'
    +'<p class="mut">Números: '+fotos.map(f=>'#'+num(f.orden)).join(' · ')+'</p><div class="res" id="res"></div>'
    +'<div class="tot"><span class="mut">Total a pagar</span><b>'+Q(total)+'</b></div>'
    +'<p class="aviso">Al confirmar avisamos a Faro Studios para habilitar la galería con exactamente estas fotografías en calidad completa. Revisar con cuidado: la selección no podrá cambiarse desde aquí.</p>'
-   +'<p class="err" id="me"></p><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn oro" id="ok" style="flex:1">Sí, confirmo mi elección</button><button class="btn ghost" id="no">Seguir viendo</button></div></div>';
+   +'<p class="err" id="me"></p><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn oro" id="ok" style="flex:1">Confirmar selección</button><button class="btn ghost" id="no">Seguir viendo</button></div></div>';
   document.body.append(m);const rs=$('#res',m);
   fotos.forEach(f=>{const d=document.createElement('div'),c=document.createElement('canvas');d.append(c);d.insertAdjacentHTML('beforeend','<span>#'+num(f.orden)+'</span>');rs.append(d);bmp(f.id).then(b=>{if(b){c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0)}})});
   $('#no',m).onclick=()=>m.remove();
-  $('#ok',m).onclick=async e=>{e.target.disabled=true;e.target.textContent='Enviando…';const j=await llama({accion:'enviar'});
-    if(j.fase==='enviada'){m.remove();return enviada(j)}
+  $('#ok',m).onclick=async e=>{e.target.disabled=true;e.target.textContent='Enviando…';
+    const mins=[];for(const f of fotos){const b=cache.get(f.id);if(!b)continue;const k=Math.min(1,150/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);mins.push({id:f.id,u:c.toDataURL('image/jpeg',.7)})}
+    const j=await llama({accion:'enviar'});
+    if(j.fase==='enviada'){m.remove();return enviada(j,mins)}
     if(j.cierra){m.remove();return j.fase?fase(j):login('La sesión finalizó.')}
-    $('#me',m).textContent=j.error||'No se pudo enviar.';e.target.disabled=false;e.target.textContent='Sí, confirmo mi elección'};
+    $('#me',m).textContent=j.error||'No se pudo enviar.';e.target.disabled=false;e.target.textContent='Confirmar selección'};
 }
-function enviada(j){
-  clearInterval(lat);clearInterval(tick);guarda(null);const s=j.solicitud||{items:[],cantidad:0,total:0};
-  const wa=WA+'?text='+encodeURIComponent('Hola, soy '+j.nombre+'. Confirmé mi selección de '+s.cantidad+' fotos ('+Q(s.total)+').');
-  APP.innerHTML=cab()+'<main class="wrap"><div class="card login" style="max-width:520px"><h1>Solicitud enviada</h1><p>Se han solicitado las entregas de las fotografías seleccionadas.</p>'
-   +'<p class="mut">Faro Studios recibió la confirmación y habilitará la galería con estas fotografías en calidad completa.</p>'
-   +'<div class="tot"><span class="mut">'+s.cantidad+' fotos × '+Q(s.precio||0)+'</span><b>'+Q(s.total)+'</b></div>'
-   +'<p class="mut" style="margin-top:.8rem">Fotos: '+s.items.map(i=>'#'+num(i.numero)).join(' · ')+'</p>'
+function enviada(j,mins){
+  clearInterval(lat);clearInterval(tick);guarda(null);const s=j.solicitud||{items:[],cantidad:0,total:0},mp={};(mins||[]).forEach(m=>mp[m.id]=m.u);
+  ['.fab','.vel','.info'].forEach(q=>{const n=$(q);n&&n.remove()});
+  const wa=WA+'?text='+encodeURIComponent('Hola, soy '+j.nombre+'. Se confirmó la selección de '+s.cantidad+' fotografías ('+Q(s.total)+').');
+  const it=s.items.map(i=>'<figure class="mi">'+(mp[i.id]?'<img alt="" src="'+mp[i.id]+'" draggable="false">':'<div class="mph"></div>')+'<figcaption><b>#'+num(i.numero)+'</b><span>'+esc(i.nombre||'')+'</span></figcaption></figure>').join('');
+  APP.innerHTML=cab()+'<main class="wrap"><div class="card login" style="max-width:560px"><h1>Solicitud enviada</h1><p>Se han solicitado las entregas de las fotografías seleccionadas.</p>'
+   +'<p class="mut"><b>'+esc(j.nombre||'')+'</b></p><div class="mini">'+it+'</div>'
+   +'<div class="tot"><span class="mut">'+s.cantidad+(s.cantidad===1?' fotografía':' fotografías')+' × '+Q(s.precio||0)+'</span><b>'+Q(s.total)+'</b></div>'
+   +'<p class="mut" style="margin-top:.8rem">Faro Studios recibió la confirmación y habilitará la galería con estas fotografías en calidad completa.</p>'
    +'<a class="btn oro full" style="display:block;text-decoration:none;text-align:center" href="'+wa+'">Contactar a Faro Studios</a><p class="aviso">Este acceso ya se cerró.</p></div></main>';
 }
-
-addEventListener('pagehide',()=>{if(TOKEN&&G){try{fetch(SBU+'/functions/v1/seleccion',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SBK},body:JSON.stringify({accion:'salir',token:TOKEN})})}catch(e){}}});
 
 /* ---------- protección: solo vista, sin descargas ni atajos ---------- */
 ['contextmenu','dragstart','copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{if(!/INPUT/.test(e.target.tagName))e.preventDefault()}));
