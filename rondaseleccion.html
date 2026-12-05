@@ -16,6 +16,7 @@ body.nosel,body.nosel *{-webkit-user-select:none;user-select:none;-webkit-touch-
 input{-webkit-user-select:text;user-select:text}
 .top{display:flex;align-items:center;gap:.8rem;padding:.8rem 1.1rem;position:sticky;top:0;z-index:20;background:var(--br);box-shadow:0 6px 22px rgba(90,20,30,.25)}
 .top img{height:34px;display:block}.top .tag{font-family:var(--ft),sans-serif;letter-spacing:.14em;color:var(--oro);font-size:1.15rem;text-transform:var(--up)}.sp{flex:1}
+.out{appearance:none;border:1px solid rgba(245,242,238,.55);background:transparent;color:var(--brt);border-radius:99px;padding:.35rem .95rem;font:700 .85rem var(--ft2),sans-serif;cursor:pointer}
 .tmr{font-size:.85rem;color:var(--brt);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wrap{max-width:1100px;margin:0 auto;padding:1.4rem 1.1rem 8rem}
 .card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:1.5rem;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px var(--sh,rgba(0,0,0,.35))}
@@ -155,12 +156,13 @@ function info(abre){
 }
 function resta(){const ms=new Date(G.vence_en)-Date.now();if(ms<=0)return'0:00:00';const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function pinta(){
-  APP.innerHTML=cab('<span class="tmr" id="tm"></span>')+'<main class="wrap"><h2>Hola, '+esc(G.nombre.split(' ')[0])+'</h2><p class="mut">Toca una foto para verla más grande y marca con ✓ las que quieres. Al final verás un resumen para confirmar.</p><div class="cols" id="cols"></div></main>'
+  APP.innerHTML=cab('<span class="tmr" id="tm"></span><button class="out" id="out" type="button">Salir</button>')+'<main class="wrap"><h2>Hola, '+esc(G.nombre.split(' ')[0])+'</h2><p class="mut">Toca una foto para verla más grande y marca con ✓ las que quieres. Al final verás un resumen para confirmar.</p><div class="cols" id="cols"></div></main>'
    +'<div class="bar"><div class="in"><div style="flex:1"><div id="cnt" class="mut"></div><b id="mon"></b></div><button class="btn oro" id="rev">Revisar y confirmar</button></div></div>';
   const cols=$('#cols'),io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);dibuja(x.target.querySelector('canvas'),x.target.dataset.id)}}),{rootMargin:'400px'});
   G.fotos.forEach(f=>{const d=document.createElement('div');d.className='ph'+(sel.has(f.id)?' on':'');d.dataset.id=f.id;
     d.innerHTML='<canvas width="'+(f.ancho||1000)+'" height="'+(f.alto||700)+'"></canvas><span class="nm">#'+num(f.orden)+'</span><button type="button" class="pick" aria-label="Elegir foto '+f.orden+'">✓</button>';
     d.querySelector('.pick').onclick=e=>{e.stopPropagation();alterna(f.id,d)};d.onclick=()=>lightbox(f);cols.append(d);io.observe(d)});
+  $('#out').onclick=async e=>{e.target.disabled=true;e.target.textContent='Saliendo…';await llama({accion:'salir'});clearInterval(lat);clearInterval(tick);guarda(null);try{sessionStorage.removeItem('faro_ronda_bv')}catch(x){}['.fab','.vel','.info'].forEach(q=>{const n=$(q);n&&n.remove()});login('Saliste de tu selección. Puedes volver a entrar cuando quieras.')};
   $('#rev').onclick=revisar;cuenta();$('#tm').textContent='⏱ '+resta();clearInterval(tick);
   tick=setInterval(()=>{const t=$('#tm');if(t)t.textContent='⏱ '+resta();if(new Date(G.vence_en)<=Date.now()){fase({fase:'vencida'})}},1000);
 }
@@ -209,6 +211,8 @@ function enviada(j){
    +'<p class="mut" style="margin-top:.8rem">Fotos: '+s.items.map(i=>'#'+num(i.numero)).join(' · ')+'</p>'
    +'<a class="btn oro full" style="display:block;text-decoration:none;text-align:center" href="'+wa+'">Escribir a Faro Studios</a><p class="aviso">Este acceso ya se cerró.</p></div></main>';
 }
+
+addEventListener('pagehide',()=>{if(TOKEN&&G){try{fetch(SBU+'/functions/v1/seleccion',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SBK},body:JSON.stringify({accion:'salir',token:TOKEN})})}catch(e){}}});
 
 /* ---------- protección: solo vista, sin descargas ni atajos ---------- */
 ['contextmenu','dragstart','copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{if(!/INPUT/.test(e.target.tagName))e.preventDefault()}));
