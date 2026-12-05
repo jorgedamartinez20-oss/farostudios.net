@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ronda de selección · Faro Studios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{--pizarra:#141416;--borgona:#8B1A2A;--oro:#B8A06A;--marfil:#F5F2EE;--grafito:#252528;--glass:rgba(255,255,255,.07);--line:rgba(245,242,238,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--pizarra);color:var(--marfil);font-family:Lato,system-ui,sans-serif;font-size:17px;line-height:1.5}
+body{min-height:100vh;background:radial-gradient(60vmax 60vmax at 8% -10%,rgba(139,26,42,.30),transparent 60%),radial-gradient(50vmax 50vmax at 100% 110%,rgba(184,160,106,.16),transparent 60%),var(--pizarra);background-attachment:fixed}
+body.nosel,body.nosel *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+.top{display:flex;align-items:center;gap:.8rem;padding:.8rem 1.1rem;position:sticky;top:0;z-index:20;background:rgba(20,20,22,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top img{height:34px;display:block}.top .tag{font-family:'Bebas Neue',sans-serif;letter-spacing:.14em;color:var(--oro);font-size:1.15rem}.sp{flex:1}
+.tmr{font-size:.85rem;color:var(--oro);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1100px;margin:0 auto;padding:1.4rem 1.1rem 8rem}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:1.5rem;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.login{max-width:430px;margin:9vh auto 0;text-align:center}
+h1,h2{font-family:'Bebas Neue',sans-serif;letter-spacing:.08em;font-weight:400;margin:.2rem 0 .4rem}h1{font-size:2.3rem}h2{font-size:1.7rem}
+p{margin:.4rem 0}.mut{color:rgba(245,242,238,.66)}
+label{display:block;text-align:left;font-size:.85rem;margin:.9rem 0 .25rem;color:rgba(245,242,238,.8)}
+input.t{width:100%;padding:.85rem 1rem;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--marfil);font:inherit;font-size:1rem;outline:none}
+input.t:focus{border-color:var(--oro)}
+.btn{appearance:none;border:0;border-radius:99px;padding:.85rem 1.5rem;font:700 1rem Lato,sans-serif;cursor:pointer;background:var(--borgona);color:var(--marfil);box-shadow:0 8px 22px rgba(139,26,42,.4)}
+.btn.oro{background:var(--oro);color:var(--grafito);box-shadow:0 8px 22px rgba(184,160,106,.25)}.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:default}.full{width:100%;margin-top:1.1rem}
+.err{color:#ffb3bd;min-height:1.3em;font-size:.92rem;margin-top:.7rem}
+.aviso{font-size:.84rem;color:rgba(245,242,238,.62);margin-top:1rem}
+.cols{columns:3 240px;column-gap:.9rem}
+.ph{break-inside:avoid;margin:0 0 .9rem;position:relative;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.05);cursor:zoom-in;border:2px solid transparent;transition:border-color .15s}
+.ph canvas{display:block;width:100%;height:auto;pointer-events:none}
+.ph.on{border-color:var(--oro)}
+.nm{position:absolute;left:10px;top:10px;font:700 .8rem Lato;background:rgba(20,20,22,.78);padding:.15rem .6rem;border-radius:99px;border:1px solid var(--line)}
+.pick{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--marfil);background:rgba(20,20,22,.55);color:var(--marfil);font-size:1.3rem;display:grid;place-items:center;cursor:pointer;padding:0}
+.ph.on .pick{background:var(--oro);color:var(--grafito);border-color:var(--oro)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:.8rem 1.1rem calc(.8rem + env(safe-area-inset-bottom));background:rgba(20,20,22,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.bar .in{max-width:1100px;margin:0 auto;display:flex;gap:1rem;align-items:center}.bar b{font-size:1.15rem}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.96);display:flex;flex-direction:column}
+.lb .stage{flex:1;overflow:auto;display:grid;place-items:center;padding:1rem}.lb canvas{max-width:100%;max-height:100%;pointer-events:auto}
+.lb canvas.z{max-width:none;max-height:none;width:200%}
+.lb .row{display:flex;gap:.6rem;justify-content:center;padding:.8rem;flex-wrap:wrap}
+.mod{position:fixed;inset:0;z-index:60;background:rgba(10,10,12,.78);display:grid;place-items:center;padding:1rem}
+.mod .card{max-width:620px;width:100%;max-height:92vh;overflow:auto;background:#1c1c1f}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:.5rem;margin:1rem 0}
+.res div{position:relative;border-radius:10px;overflow:hidden}.res canvas{width:100%;display:block}.res span{position:absolute;left:4px;top:4px;font:700 .72rem Lato;background:rgba(20,20,22,.85);padding:0 .45rem;border-radius:99px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:.8rem;margin-top:.4rem}.tot b{font-size:1.7rem;color:var(--oro)}
+.cover{position:fixed;inset:0;z-index:99;background:var(--pizarra);display:none;place-items:center;text-align:center;padding:2rem}
+@media print{body *{display:none!important}}
+</style>
+</head>
+<body class="nosel">
+<div id="app"></div>
+<div class="cover" id="cover"><div><h2>Pausa</h2><p class="mut">Vuelve a esta ventana para seguir eligiendo.</p></div></div>
+<script>
+const SBU='https://keivqvsgdfhthouzlqxo.supabase.co',SBK='sb_publishable_5nj3M7rjQs3phGU6u2uNqw_3tjTL6PE';
+const WA='https://wa.me/50252695592';
+const $=(s,r)=>(r||document).querySelector(s),APP=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Q=n=>'Q'+(Math.round(Number(n)*100)/100).toLocaleString('es-GT');
+const num=n=>String(n).padStart(3,'0');
+let TOKEN=null,G=null,sel=new Set(),lat=null,tick=null;
+try{TOKEN=sessionStorage.getItem('faro_ronda')}catch(e){}
+const guarda=t=>{TOKEN=t;try{t?sessionStorage.setItem('faro_ronda',t):sessionStorage.removeItem('faro_ronda')}catch(e){}};
+
+async function llama(b){
+  const r=await fetch(SBU+'/functions/v1/seleccion',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:JSON.stringify(Object.assign({token:TOKEN},b))});
+  if(b.accion==='foto'&&r.ok)return r;
+  const j=await r.json().catch(()=>({}));j._s=r.status;return j;
+}
+const top=t=>'<header class="top"><img src="logo-nav.png" alt="Faro Studios"><span class="tag">RONDA DE SELECCIÓN</span><span class="sp"></span>'+(t||'')+'</header>';
+
+/* ---------- entrada ---------- */
+function login(msg){
+  clearInterval(lat);clearInterval(tick);
+  APP.innerHTML=top()+'<main class="wrap"><form class="card login" id="f"><h1>Elige tus fotos</h1><p class="mut">Entra con el correo y el código que te enviamos.</p>'
+   +'<label for="c">Correo</label><input class="t" id="c" type="email" autocomplete="email" required>'
+   +'<label for="k">Código</label><input class="t" id="k" type="text" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX" required>'
+   +'<p class="err" id="e" role="alert">'+esc(msg||'')+'</p><button class="btn full" id="b">Entrar</button>'
+   +'<p class="aviso">Las fotos se muestran con marca de agua y baja calidad, solo para elegir. Tu acceso es personal, de una sola persona a la vez, y dura unas horas desde que entras.</p></form></main>';
+  $('#f').onsubmit=async e=>{e.preventDefault();const b=$('#b');b.disabled=true;b.textContent='Entrando…';
+    const j=await llama({accion:'entrar',token:null,correo:$('#c').value,codigo:$('#k').value});
+    if(j.fase==='ok'){guarda(j.token);return abrir()}
+    if(j.fase)return fase(j);
+    b.disabled=false;b.textContent='Entrar';$('#e').textContent=j.error||'No se pudo entrar. Intenta de nuevo.'};
+}
+function fase(j){
+  clearInterval(lat);clearInterval(tick);guarda(null);
+  if(j.fase==='enviada')return enviada(j);
+  const t=j.fase==='vencida'?['Se terminó tu tiempo','El acceso se cerró para proteger tus fotos. Escríbenos y lo habilitamos de nuevo.']:['Acceso cerrado','Escríbenos y lo habilitamos de nuevo.'];
+  APP.innerHTML=top()+'<main class="wrap"><div class="card login"><h1>'+t[0]+'</h1><p class="mut">'+t[1]+'</p><a class="btn oro full" style="display:block;text-decoration:none;text-align:center" href="'+WA+'">Escribir por WhatsApp</a></div></main>';
+}
+
+/* ---------- galería ---------- */
+async function abrir(){
+  APP.innerHTML=top()+'<main class="wrap"><p class="mut">Cargando tus fotos…</p></main>';
+  const j=await llama({accion:'galeria'});
+  if(j.cierra||!j.fotos){return j.fase?fase(j):login(j.error||'Tu sesión terminó. Entra de nuevo.')}
+  G=j;sel=new Set(j.elegidas);pinta();
+  clearInterval(lat);lat=setInterval(async()=>{const x=await llama({accion:'latido'});if(x.cierra){fase(x.fase?x:{fase:'cerrada'})}},30000);
+}
+function resta(){const ms=new Date(G.vence_en)-Date.now();if(ms<=0)return'0:00:00';const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function pinta(){
+  APP.innerHTML=top('<span class="tmr" id="tm"></span>')+'<main class="wrap"><h2>Hola, '+esc(G.nombre.split(' ')[0])+'</h2><p class="mut">Toca una foto para verla más grande. Marca con ✓ las que quieres: cada una cuesta <b>'+Q(G.precio)+'</b>. Al final verás un resumen para confirmar.</p><div class="cols" id="cols"></div></main>'
+   +'<div class="bar"><div class="in"><div style="flex:1"><div id="cnt" class="mut"></div><b id="mon"></b></div><button class="btn oro" id="rev">Revisar y confirmar</button></div></div>';
+  const cols=$('#cols'),io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);dibuja(x.target.querySelector('canvas'),x.target.dataset.id)}}),{rootMargin:'400px'});
+  G.fotos.forEach(f=>{const d=document.createElement('div');d.className='ph'+(sel.has(f.id)?' on':'');d.dataset.id=f.id;
+    d.innerHTML='<canvas width="'+(f.ancho||1000)+'" height="'+(f.alto||700)+'"></canvas><span class="nm">#'+num(f.orden)+'</span><button type="button" class="pick" aria-label="Elegir foto '+f.orden+'">✓</button>';
+    d.querySelector('.pick').onclick=e=>{e.stopPropagation();alterna(f.id,d)};d.onclick=()=>lightbox(f);cols.append(d);io.observe(d)});
+  $('#rev').onclick=revisar;cuenta();$('#tm').textContent='⏱ '+resta();clearInterval(tick);
+  tick=setInterval(()=>{const t=$('#tm');if(t)t.textContent='⏱ '+resta();if(new Date(G.vence_en)<=Date.now()){fase({fase:'vencida'})}},1000);
+}
+const cache=new Map();
+async function bmp(id){if(cache.has(id))return cache.get(id);const r=await llama({accion:'foto',foto:id});if(!r.ok){if(r._s===401)login('Tu sesión terminó.');return null}
+  const b=await createImageBitmap(await r.blob());cache.set(id,b);return b}
+async function dibuja(c,id){const b=await bmp(id);if(!b||!c)return;c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0)}
+function cuenta(){const n=sel.size;$('#cnt').textContent=n?n+(n===1?' foto elegida':' fotos elegidas'):'Ninguna foto elegida todavía';$('#mon').textContent=Q(n*G.precio);$('#rev').disabled=!n}
+async function alterna(id,nodo){
+  const on=!sel.has(id);on?sel.add(id):sel.delete(id);nodo&&nodo.classList.toggle('on',on);cuenta();
+  const j=await llama({accion:'elegir',foto:id,on});
+  if(j.cierra){return j.fase?fase(j):login('Tu sesión terminó.')}
+  if(j.error){on?sel.delete(id):sel.add(id);nodo&&nodo.classList.toggle('on',!on);cuenta()}
+}
+function lightbox(f){
+  const d=document.createElement('div');d.className='lb';
+  d.innerHTML='<div class="stage"><canvas></canvas></div><div class="row"><button class="btn ghost" id="z">Acercar</button><button class="btn '+(sel.has(f.id)?'':'oro')+'" id="s"></button><button class="btn ghost" id="x">Cerrar</button></div>';
+  document.body.append(d);const c=d.querySelector('canvas');bmp(f.id).then(b=>{if(b){c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0)}});
+  const lab=()=>{$('#s',d).textContent=sel.has(f.id)?'✓ Elegida · quitar':'Elegir foto #'+num(f.orden)+' · '+Q(G.precio)};lab();
+  $('#z',d).onclick=()=>c.classList.toggle('z');$('#x',d).onclick=()=>d.remove();
+  $('#s',d).onclick=async()=>{await alterna(f.id,document.querySelector('.ph[data-id="'+f.id+'"]'));lab()};
+}
+
+/* ---------- orden de compra ---------- */
+function revisar(){
+  const fotos=G.fotos.filter(f=>sel.has(f.id)),total=fotos.length*G.precio,m=document.createElement('div');m.className='mod';
+  m.innerHTML='<div class="card"><h2>Confirma tu elección</h2><p>Elijo <b>'+fotos.length+'</b> '+(fotos.length===1?'fotografía':'fotografías')+' a <b>'+Q(G.precio)+'</b> cada una, por un total de <b>'+Q(total)+'</b>.</p>'
+   +'<p class="mut">Números: '+fotos.map(f=>'#'+num(f.orden)).join(' · ')+'</p><div class="res" id="res"></div>'
+   +'<div class="tot"><span class="mut">Total a pagar</span><b>'+Q(total)+'</b></div>'
+   +'<p class="aviso">Al confirmar se envía tu solicitud a Faro Studios y este acceso se cierra. Te entregaremos exactamente estas fotos en calidad completa. Revisa bien: no podrás cambiarlas desde aquí.</p>'
+   +'<p class="err" id="me"></p><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn oro" id="ok" style="flex:1">Sí, confirmo mi elección</button><button class="btn ghost" id="no">Seguir viendo</button></div></div>';
+  document.body.append(m);const rs=$('#res',m);
+  fotos.forEach(f=>{const d=document.createElement('div'),c=document.createElement('canvas');d.append(c);d.insertAdjacentHTML('beforeend','<span>#'+num(f.orden)+'</span>');rs.append(d);bmp(f.id).then(b=>{if(b){c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0)}})});
+  $('#no',m).onclick=()=>m.remove();
+  $('#ok',m).onclick=async e=>{e.target.disabled=true;e.target.textContent='Enviando…';const j=await llama({accion:'enviar'});
+    if(j.fase==='enviada'){m.remove();return enviada(j)}
+    if(j.cierra){m.remove();return j.fase?fase(j):login('Tu sesión terminó.')}
+    $('#me',m).textContent=j.error||'No se pudo enviar.';e.target.disabled=false;e.target.textContent='Sí, confirmo mi elección'};
+}
+function enviada(j){
+  clearInterval(lat);clearInterval(tick);guarda(null);const s=j.solicitud||{items:[],cantidad:0,total:0};
+  const wa=WA+'?text='+encodeURIComponent('Hola, soy '+j.nombre+'. Confirmé mi selección de '+s.cantidad+' fotos ('+Q(s.total)+').');
+  APP.innerHTML=top()+'<main class="wrap"><div class="card login" style="max-width:520px"><h1>Solicitud enviada</h1><p>Gracias, '+esc((j.nombre||'').split(' ')[0])+'. Se han solicitado las entregas de tus fotografías.</p>'
+   +'<p class="mut">Faro Studios recibió tu confirmación y te entregará estas fotos en calidad completa.</p>'
+   +'<div class="tot"><span class="mut">'+s.cantidad+' fotos × '+Q(s.precio||0)+'</span><b>'+Q(s.total)+'</b></div>'
+   +'<p class="mut" style="margin-top:.8rem">Fotos: '+s.items.map(i=>'#'+num(i.numero)).join(' · ')+'</p>'
+   +'<a class="btn oro full" style="display:block;text-decoration:none;text-align:center" href="'+wa+'">Escribir a Faro Studios</a><p class="aviso">Este acceso ya se cerró.</p></div></main>';
+}
+
+/* ---------- protección: solo vista, sin descargas ni atajos ---------- */
+['contextmenu','dragstart','copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{if(!/INPUT/.test(e.target.tagName))e.preventDefault()}));
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&['s','p','u','c'].includes(k)||k==='printscreen'||e.key==='F12'){e.preventDefault();try{navigator.clipboard.writeText('')}catch(x){}}});
+document.addEventListener('keyup',e=>{if(e.key==='PrintScreen'){try{navigator.clipboard.writeText('')}catch(x){}}});
+const cub=$('#cover');const oculta=v=>{cub.style.display=v&&TOKEN?'grid':'none'};
+document.addEventListener('visibilitychange',()=>oculta(document.hidden));window.addEventListener('blur',()=>oculta(true));window.addEventListener('focus',()=>oculta(false));
+window.addEventListener('beforeunload',()=>{});
+if(TOKEN)abrir();else login();
+</script>
+</body>
+</html>
