@@ -71,12 +71,12 @@ async function llama(b){
   if(b.accion==='foto'&&r.ok)return r;
   const j=await r.json().catch(()=>({}));j._s=r.status;return j;
 }
-const top=t=>'<header class="top"><img src="logo-nav.png" alt="Faro Studios"><span class="tag">RONDA DE SELECCIÓN</span><span class="sp"></span>'+(t||'')+'</header>';
+const cab=t=>'<header class="top"><img src="logo-nav.png" alt="Faro Studios"><span class="tag">RONDA DE SELECCIÓN</span><span class="sp"></span>'+(t||'')+'</header>';
 
 /* ---------- entrada ---------- */
 function login(msg){
   clearInterval(lat);clearInterval(tick);
-  APP.innerHTML=top()+'<main class="wrap"><form class="card login" id="f"><h1>Elige tus fotos</h1><p class="mut">Entra con el correo y el código que te enviamos.</p>'
+  APP.innerHTML=cab()+'<main class="wrap"><form class="card login" id="f"><h1>Elige tus fotos</h1><p class="mut">Entra con el correo y el código que te enviamos.</p>'
    +'<label for="c">Correo</label><input class="t" id="c" type="email" autocomplete="email" required>'
    +'<label for="k">Código</label><input class="t" id="k" type="text" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX" required>'
    +'<p class="err" id="e" role="alert">'+esc(msg||'')+'</p><button class="btn full" id="b">Entrar</button>'
@@ -91,12 +91,12 @@ function fase(j){
   clearInterval(lat);clearInterval(tick);guarda(null);
   if(j.fase==='enviada')return enviada(j);
   const t=j.fase==='vencida'?['Se terminó tu tiempo','El acceso se cerró para proteger tus fotos. Escríbenos y lo habilitamos de nuevo.']:['Acceso cerrado','Escríbenos y lo habilitamos de nuevo.'];
-  APP.innerHTML=top()+'<main class="wrap"><div class="card login"><h1>'+t[0]+'</h1><p class="mut">'+t[1]+'</p><a class="btn oro full" style="display:block;text-decoration:none;text-align:center" href="'+WA+'">Escribir por WhatsApp</a></div></main>';
+  APP.innerHTML=cab()+'<main class="wrap"><div class="card login"><h1>'+t[0]+'</h1><p class="mut">'+t[1]+'</p><a class="btn oro full" style="display:block;text-decoration:none;text-align:center" href="'+WA+'">Escribir por WhatsApp</a></div></main>';
 }
 
 /* ---------- galería ---------- */
 async function abrir(){
-  APP.innerHTML=top()+'<main class="wrap"><p class="mut">Cargando tus fotos…</p></main>';
+  APP.innerHTML=cab()+'<main class="wrap"><p class="mut">Cargando tus fotos…</p></main>';
   const j=await llama({accion:'galeria'});
   if(j.cierra||!j.fotos){return j.fase?fase(j):login(j.error||'Tu sesión terminó. Entra de nuevo.')}
   G=j;sel=new Set(j.elegidas);pinta();
@@ -104,7 +104,7 @@ async function abrir(){
 }
 function resta(){const ms=new Date(G.vence_en)-Date.now();if(ms<=0)return'0:00:00';const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function pinta(){
-  APP.innerHTML=top('<span class="tmr" id="tm"></span>')+'<main class="wrap"><h2>Hola, '+esc(G.nombre.split(' ')[0])+'</h2><p class="mut">Toca una foto para verla más grande. Marca con ✓ las que quieres: cada una cuesta <b>'+Q(G.precio)+'</b>. Al final verás un resumen para confirmar.</p><div class="cols" id="cols"></div></main>'
+  APP.innerHTML=cab('<span class="tmr" id="tm"></span>')+'<main class="wrap"><h2>Hola, '+esc(G.nombre.split(' ')[0])+'</h2><p class="mut">Toca una foto para verla más grande. Marca con ✓ las que quieres: cada una cuesta <b>'+Q(G.precio)+'</b>. Al final verás un resumen para confirmar.</p><div class="cols" id="cols"></div></main>'
    +'<div class="bar"><div class="in"><div style="flex:1"><div id="cnt" class="mut"></div><b id="mon"></b></div><button class="btn oro" id="rev">Revisar y confirmar</button></div></div>';
   const cols=$('#cols'),io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);dibuja(x.target.querySelector('canvas'),x.target.dataset.id)}}),{rootMargin:'400px'});
   G.fotos.forEach(f=>{const d=document.createElement('div');d.className='ph'+(sel.has(f.id)?' on':'');d.dataset.id=f.id;
@@ -152,7 +152,7 @@ function revisar(){
 function enviada(j){
   clearInterval(lat);clearInterval(tick);guarda(null);const s=j.solicitud||{items:[],cantidad:0,total:0};
   const wa=WA+'?text='+encodeURIComponent('Hola, soy '+j.nombre+'. Confirmé mi selección de '+s.cantidad+' fotos ('+Q(s.total)+').');
-  APP.innerHTML=top()+'<main class="wrap"><div class="card login" style="max-width:520px"><h1>Solicitud enviada</h1><p>Gracias, '+esc((j.nombre||'').split(' ')[0])+'. Se han solicitado las entregas de tus fotografías.</p>'
+  APP.innerHTML=cab()+'<main class="wrap"><div class="card login" style="max-width:520px"><h1>Solicitud enviada</h1><p>Gracias, '+esc((j.nombre||'').split(' ')[0])+'. Se han solicitado las entregas de tus fotografías.</p>'
    +'<p class="mut">Faro Studios recibió tu confirmación y te entregará estas fotos en calidad completa.</p>'
    +'<div class="tot"><span class="mut">'+s.cantidad+' fotos × '+Q(s.precio||0)+'</span><b>'+Q(s.total)+'</b></div>'
    +'<p class="mut" style="margin-top:.8rem">Fotos: '+s.items.map(i=>'#'+num(i.numero)).join(' · ')+'</p>'
