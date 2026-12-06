@@ -721,7 +721,7 @@ async function gRefrescaEnlaces(){
 /* trae el archivo; si el enlace venció o falló, pide enlaces nuevos y lo intenta otra vez */
 async function gTraer(a,lado){
   for(let i=0;i<3;i++){
-    try{const r=await fetch(gFuente(gLink(a.id),lado));if(r.ok){const b=await r.blob();if(b&&b.size>0)return b}}catch(e){}
+    try{const r=await fetch(gCors(gFuente(gLink(a.id),lado)));if(r.ok){const b=await r.blob();if(b&&b.size>0)return b}}catch(e){}
     if(i===0)await gRefrescaEnlaces();else await new Promise(ok=>setTimeout(ok,700));
   }
   throw new Error('No se pudo traer '+a.nombre);
@@ -745,6 +745,9 @@ function gJpgDim(b){
   return null;
 }
 /* qué archivo se baja: Web y redes sale de la copia de pantalla; Alta y Original, del original */
+/* las fotos grandes se piden con fetch (CORS). Si la misma URL ya la guardó el navegador al mostrarla en un <img> (sin CORS), el fetch falla;
+   por eso se pide siempre con un parámetro propio, que es otra entrada de caché */
+const gCors=u=>u?u+(u.indexOf('?')<0?'?':'&')+'cors=1':u;
 const gFuente=(l,lado)=>lado&&lado<=2048?l.urlVer:(l.url||l.urlVer);
 async function gAbrirDescarga(modo,una){
   const imgs=gImgs();if(!imgs.length&&!una){toast('Aún no hay fotos para descargar');return}
@@ -816,7 +819,7 @@ async function gAbrirDescarga(modo,una){
 
 /* ================= HISTORIA DE INSTAGRAM ================= */
 async function gHistoriaArchivo(a){
-  const l=gLink(a.id);const b=await (await fetch(l.urlVer)).blob();const bm=await createImageBitmap(b);
+  const l=gLink(a.id);const b=await (await fetch(gCors(l.urlVer))).blob();const bm=await createImageBitmap(b);
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
   const gr=x.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#1a1a1d');gr.addColorStop(1,'#0e0e10');x.fillStyle=gr;x.fillRect(0,0,1080,1920);
   const k=Math.min(1080/bm.width,1500/bm.height),w=bm.width*k,h=bm.height*k;x.drawImage(bm,(1080-w)/2,(1920-h)/2-40,w,h);
