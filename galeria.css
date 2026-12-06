@@ -552,3 +552,12 @@ html,body{overflow-x:clip;max-width:100%}
 .gbrand .col{display:grid;gap:12px;justify-items:center;width:100%}
 .gbrand .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .gcod .gpt{display:block;margin:6px 0 2px;font:400 clamp(1.3rem,4vw,1.7rem)/1.15 var(--g-ft);letter-spacing:.03em;text-align:center;text-wrap:balance}
+
+/* corazón (me gusta) en galerías públicas: botón ancho con contador */
+.gph .acts button.gk,.glb .bar button.gk{width:auto;min-width:40px;padding:0 13px;display:inline-flex;gap:6px;align-items:center;justify-content:center;border-radius:99px}
+.gph .acts button.gk .gkn,.glb .bar button.gk .gkn{font-size:.8rem;font-weight:700;line-height:1;min-width:0}
+.gph .acts button.gk .gkn:empty,.glb .bar button.gk .gkn:empty{display:none}
+.gph .acts button.gk.on .ico,.glb .bar button.gk.on .ico{fill:#fff}
+.gph .acts button.gk:active,.glb .bar button.gk:active{transform:scale(.9)}
+.gph .acts button.gk.on{animation:gklat .35s ease}
+@keyframes gklat{50%{transform:scale(1.18)}}

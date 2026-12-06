@@ -147,6 +147,7 @@ async function vistaGaleria(){
   const p=ST.p,cfg=p.config||{};G.cfg=cfg;G.vista=gVistaInicial(cfg);G.filtro=null;G.fin=false;G.promoVisto=false;G.abierta=false;G.carro=[];G.pre=null;G.quiere=false;
   if(G.au){try{G.au.pause()}catch(e){}G.au=null}
   gAplica(cfg);
+  if(G.entro!==ST.p.id){G.entro=ST.p.id;gEvento('entrada')}
   const fotos=ST.arch,portada=fotos.find(a=>a.id===cfg.portada)||gImgs()[0]||fotos[0];
   /* al inicio solo se pide el enlace de la portada; el resto se carga cuando tocan «Ver galería» */
   if(portada)await enlaces([portada.id]);
@@ -490,11 +491,37 @@ function gFilasEd(n,movil){
   return f;
 }
 const gArIni=a=>a.tipo==='video'?1.778:1.5;
+/* ---------- estadísticas y corazones (sin registro: solo un código al azar guardado en este navegador) ---------- */
+const gVid=()=>{let v=gLS('faro_vid');if(!v||v.length<8){v=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now().toString(36)).replace(/-/g,'').slice(0,24);gLS('faro_vid',v)}return v};
+const gRpc=(fn,body)=>fetch(SBU+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true});
+/* tipo: entrada · descarga · compartida. Nunca debe estorbar: si falla, no pasa nada */
+function gEvento(tipo,archivoId,n){
+  try{if(!ST.p)return;const pub=!!G.pub;
+    gRpc('en_evento',{p_token:pub?G.pubToken:null,p_proyecto:pub?null:ST.p.id,p_tipo:tipo,p_visitante:gVid(),p_archivo:/^[0-9a-f-]{36}$/i.test(archivoId||'')?archivoId:null,p_n:n||1}).catch(()=>{})}catch(e){}
+}
+G.lk={conteos:{},mios:new Set()};
+async function gLikesCarga(){
+  try{const r=await gRpc('en_likes_galeria',{p_token:G.pubToken,p_proyecto:null,p_visitante:gVid()});if(!r.ok)return;const d=await r.json();
+    G.lk={conteos:d.conteos||{},mios:new Set(d.mios||[])};gPintaLikes()}catch(e){}
+}
+function gPintaLikes(){
+  document.querySelectorAll('[data-a="like"],#glbk').forEach(b=>{const id=b.dataset.id,on=G.lk.mios.has(id),n=G.lk.conteos[id]||0;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));const c=b.querySelector('.gkn');if(c)c.textContent=n?String(n):''});
+}
+const gLikeBtn=(a,visor)=>{const on=G.lk.mios.has(a.id),n=G.lk.conteos[a.id]||0;
+  return '<button type="button" class="gk'+(on?' on':'')+'" '+(visor?'id="glbk" ':'data-a="like" ')+'data-id="'+a.id+'" aria-pressed="'+on+'" aria-label="Me gusta">'+ic('heart')+'<span class="gkn">'+(n?n:'')+'</span></button>'};
+async function gLike(a){
+  const on=!G.lk.mios.has(a.id);
+  if(on)G.lk.mios.add(a.id);else G.lk.mios.delete(a.id);
+  G.lk.conteos[a.id]=Math.max(0,(G.lk.conteos[a.id]||0)+(on?1:-1));gPintaLikes();
+  try{const r=await gRpc('en_like',{p_token:G.pubToken,p_proyecto:null,p_archivo:a.id,p_visitante:gVid(),p_on:on});
+    const t=r.ok?await r.json():null;if(typeof t==='number'){G.lk.conteos[a.id]=t;gPintaLikes()}}catch(e){}
+}
 function gTile(a,i,cap){
   const l=gLink(a.id),on=ST.favs.has(a.id),vid=a.tipo==='video';
   return '<div class="gph" data-i="'+i+'"><button class="ver" aria-label="Abrir foto '+(i+1)+'">'
     +(vid?'<video src="'+esc(l.urlVer||'')+'#t=0.1" preload="metadata" muted playsinline></video><span class="vid">'+ic('play')+'</span>':'<img loading="lazy" decoding="async" alt="" src="'+esc(l.urlMini||l.urlVer||'')+'">')+'</button>'
-    +'<div class="acts">'+(G.pub?'':'<button class="gh'+(on?' on':'')+'" data-a="fav" data-id="'+a.id+'" aria-label="Guardar en una lista">'+ic('heart')+'</button>')
+    +'<div class="acts">'+(G.pub?(vid?'':gLikeBtn(a)):'<button class="gh'+(on?' on':'')+'" data-a="fav" data-id="'+a.id+'" aria-label="Guardar en una lista">'+ic('heart')+'</button>')
     +(vid?'':'<button class="gi" data-a="ig" data-id="'+a.id+'" aria-label="A mi historia de Instagram">'+ic('ig')+'</button>')
     +'<button data-a="dl" data-id="'+a.id+'" aria-label="Descargar">'+ic('dl')+'</button></div></div>'+(cap||'');
 }
@@ -554,7 +581,7 @@ function gPintaMuro(){
   cu.querySelectorAll('.gph').forEach(t=>{
     t.querySelector('.ver').onclick=()=>gAbrirVisor(+t.dataset.i);
     t.querySelectorAll('.acts button').forEach(b=>b.onclick=e=>{e.stopPropagation();const a=ST.arch.find(x=>x.id===b.dataset.id);
-      if(b.dataset.a==='fav')gAbrirGuardar(a);else if(b.dataset.a==='ig')gAbrirHistoria(a);else gAbrirDescarga('una',a)});
+      if(b.dataset.a==='like')gLike(a);else if(b.dataset.a==='fav')gAbrirGuardar(a);else if(b.dataset.a==='ig')gAbrirHistoria(a);else gAbrirDescarga('una',a)});
   });
   if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('gvisto');io.unobserve(e.target)}}),{rootMargin:'0px 0px -5% 0px',threshold:.04});
@@ -586,7 +613,7 @@ function gAbrirVisor(i){
   document.body.append(lb);document.body.style.overflow='hidden';
   const pinta=()=>{const a=v[k],l=gLink(a.id),img=a.tipo==='imagen';
     lb.innerHTML='<div class="bar"><span>'+(k+1)+' / '+v.length+'</span>'
-     +(G.pub?'':'<button id="glbh" data-id="'+a.id+'" class="'+(ST.favs.has(a.id)?'on':'')+'" aria-label="Guardar en una lista">'+ic('heart')+'<span class="t">Guardar</span></button>')
+     +(G.pub?(img?gLikeBtn(a,true):''):'<button id="glbh" data-id="'+a.id+'" class="'+(ST.favs.has(a.id)?'on':'')+'" aria-label="Guardar en una lista">'+ic('heart')+'<span class="t">Guardar</span></button>')
      +(img?'<button id="glbi" aria-label="A mi historia de Instagram">'+ic('ig')+'<span class="t">Historia</span></button>':'')
      +'<button id="glbd" class="pri" aria-label="Descargar">'+ic('dl')+'<span class="t">Descargar</span></button>'
      +(img&&!G.pub?'<button id="glbp" aria-label="Pedir impresión">'+ic('bag')+'<span class="t">Imprimir</span><span class="cnt" id="glbpc" hidden></span></button>':'')
@@ -595,7 +622,7 @@ function gAbrirVisor(i){
      +(a.tipo==='video'?'<video controls autoplay playsinline src="'+esc(l.urlVer)+'"></video>':'<img alt="" src="'+esc(l.urlVer)+'">')
      +'<button class="nv r" id="glbn" aria-label="Siguiente">'+ic('next')+'</button></div>'+(img?gMetaHtml(a)||'<div class="gmeta" style="opacity:.0;min-height:44px"></div>':'<div class="gmeta" style="opacity:0;min-height:44px"></div>');
     $('#glbx',lb).onclick=cierra;$('#glbl',lb).onclick=()=>ir(-1);$('#glbn',lb).onclick=()=>ir(1);
-    const gbh=$('#glbh',lb);if(gbh)gbh.onclick=()=>gAbrirGuardar(a);$('#glbd',lb).onclick=()=>gAbrirDescarga('una',a);
+    const gbh=$('#glbh',lb);if(gbh)gbh.onclick=()=>gAbrirGuardar(a);const gbk=$('#glbk',lb);if(gbk)gbk.onclick=()=>gLike(a);$('#glbd',lb).onclick=()=>gAbrirDescarga('una',a);
     const bi=$('#glbi',lb);if(bi)bi.onclick=()=>gAbrirHistoria(a);
     G.lbId=a.id;gContadores();const bp=$('#glbp',lb);if(bp)bp.onclick=()=>{gAgregaCarro(a.id);gToastAcc('Agregada a tus impresiones','Quitar',()=>gQuitaCarro(a.id))};
     if(img)setTimeout(()=>{if(document.body.contains(lb)&&v[k]===a)gHistPrep(a)},700);
@@ -663,8 +690,8 @@ async function gAbrirGuardar(a){
 function gUrlLista(l){return location.origin+location.pathname.replace(/[^/]*$/,'entregas').replace(/\/entregas\.html$/,'/entregas')+'?lista='+l.token}
 async function gCompartir(l){
   const url=gUrlLista(l),txt='Mira estas fotos: '+(l.nombre)+' · Faro Studios';
-  if(navigator.share){try{await navigator.share({title:l.nombre,text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(url);toast('Enlace copiado. Pégalo donde quieras compartirlo')}catch(e){prompt('Copia este enlace privado:',url)}
+  if(navigator.share){try{await navigator.share({title:l.nombre,text:txt,url});gEvento('compartida',null,1);return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);gEvento('compartida',null,1);toast('Enlace copiado. Pégalo donde quieras compartirlo')}catch(e){prompt('Copia este enlace privado:',url)}
 }
 function gAbrirListas(){
   const m=gModal('<div class="top"></div><div class="bd" style="justify-items:stretch"><div class="eti" style="text-align:center">COMO TUS PLAYLISTS</div><h2>Mis listas</h2><p style="margin:0 auto">Hasta cinco. Cada una tiene su enlace privado para compartirla con quien tú quieras, sin que vea el resto de la sesión.</p><div class="lis" id="gll"></div><div id="gln"></div></div>'+gX);
@@ -796,8 +823,8 @@ async function gAbrirDescarga(modo,una){
       const lado=tams[S.tam].lado;
       if(S.modo==='una'){
         const l=gLink(ref.id);
-        if(!lado){if(!l.url){toast('No se pudo preparar la descarga');bt.disabled=false;pr.hidden=true;return}const a=document.createElement('a');a.href=l.url;a.rel='noopener';document.body.append(a);a.click();a.remove();m.cierra();return}
-        avance(0,1,'Preparando tu foto…');const b=await gTraer(ref,lado);const out=await gReescala(b,lado);gBajaBlob(out,gNombreBase(ref.nombre)+'-'+S.tam+'.jpg');m.cierra();return;
+        if(!lado){if(!l.url){toast('No se pudo preparar la descarga');bt.disabled=false;pr.hidden=true;return}const a=document.createElement('a');a.href=l.url;a.rel='noopener';document.body.append(a);a.click();a.remove();gEvento('descarga',ref.id,1);m.cierra();return}
+        avance(0,1,'Preparando tu foto…');const b=await gTraer(ref,lado);const out=await gReescala(b,lado);gBajaBlob(out,gNombreBase(ref.nombre)+'-'+S.tam+'.jpg');gEvento('descarga',ref.id,1);m.cierra();return;
       }
       const Z=await gCargaZip();const PARTE=40,partes=Math.ceil(ids.length/PARTE);let hechas=0,fallas=0;
       for(let p=0;p<partes;p++){
@@ -812,6 +839,7 @@ async function gAbrirDescarga(modo,una){
         gBajaBlob(blob,'Faro-Studios-'+gNombreBase(ST.p.titulo).replace(/\s+/g,'-')+'-'+S.tam+(partes>1?'-parte'+(p+1):'')+'.zip');
         await new Promise(r=>setTimeout(r,600));
       }
+      if(ids.length-fallas>0)gEvento('descarga',null,ids.length-fallas);
       toast(fallas?'Listo, pero '+fallas+(fallas===1?' foto no se pudo incluir':' fotos no se pudieron incluir')+'. Descárgala'+(fallas===1?'':'s')+' una por una.':'Listo. Revisa tus descargas');m.cierra();
     }catch(e){toast('No se pudo preparar la descarga. Intenta con menos fotos o una por una.');bt.disabled=false;pr.hidden=true}
   };
@@ -845,7 +873,7 @@ async function gAbrirHistoria(a){
   /* ya lista: se abre directo la hoja de compartir (ahí está Instagram → Historias), sin pasos de más */
   const lista=G.hist&&G.hist[a.id]&&G.hist[a.id].H;
   if(lista&&navigator.canShare&&navigator.canShare({files:[lista.file]})){
-    try{await navigator.share({files:[lista.file]});return}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.share({files:[lista.file]});gEvento('compartida',a.id,1);return}catch(e){if(e&&e.name==='AbortError')return}
   }
   const m=gModal('<div class="top"></div><div class="bd"><div class="eti">COMPARTIR</div><h2>A tu historia</h2><div class="hist" id="ghc"></div><p style="margin:0;font-size:.88rem">Formato vertical 9:16 con la firma de Faro.</p>'
     +'<div class="acts" style="flex-direction:column;align-items:stretch"><button class="btn2 b" id="gha" disabled>'+ic('ig')+' Abrir Instagram</button><button class="btn2" id="ghs" disabled>Solo guardar en fotos</button></div>'
@@ -854,13 +882,13 @@ async function gAbrirHistoria(a){
   if(!H){toast('No se pudo preparar la imagen');m.cierra();return}
   $('#ghc',m).append(H.canvas);$('#gha',m).disabled=false;$('#ghs',m).disabled=false;
   const compartir=async()=>{
-    if(navigator.canShare&&navigator.canShare({files:[H.file]})){try{await navigator.share({files:[H.file]});return true}catch(e){if(e&&e.name==='AbortError')return true}}
+    if(navigator.canShare&&navigator.canShare({files:[H.file]})){try{await navigator.share({files:[H.file]});gEvento('compartida',a.id,1);return true}catch(e){if(e&&e.name==='AbortError')return true}}
     return false};
   /* si el teléfono aún lo permite, se abre solo; si no, queda el botón */
-  if(navigator.canShare&&navigator.canShare({files:[H.file]})){try{await navigator.share({files:[H.file]});m.cierra();return}catch(e){if(e&&e.name==='AbortError'){m.cierra();return}}}
+  if(navigator.canShare&&navigator.canShare({files:[H.file]})){try{await navigator.share({files:[H.file]});gEvento('compartida',a.id,1);m.cierra();return}catch(e){if(e&&e.name==='AbortError'){m.cierra();return}}}
   $('#gha',m).onclick=async()=>{
     if(await compartir())return;
-    gBajaBlob(H.file,H.file.name);toast('Imagen guardada. Abriendo Instagram…');setTimeout(()=>{location.href='instagram://story-camera'},900);
+    gBajaBlob(H.file,H.file.name);gEvento('compartida',a.id,1);toast('Imagen guardada. Abriendo Instagram…');setTimeout(()=>{location.href='instagram://story-camera'},900);
   };
   $('#ghs',m).onclick=async()=>{if(await compartir())return;gBajaBlob(H.file,H.file.name);toast('Imagen guardada')};
 }
@@ -1104,13 +1132,13 @@ async function galeriaPublica(d,pub,token){
   ST.arch=fotos.map(a=>({id:a.id,nombre:a.nombre,tipo:'imagen',meta:a.meta||{}}));
   ST.links={};fotos.forEach(a=>{ST.links[a.id]={urlVer:a.urlVer,urlMini:a.urlMini,url:a.url}});ST.linksAt=Date.now();
   ST.musicaPub=mus.map(a=>({url:a.urlVer,nombre:a.nombre}));
-  G.pubToken=token;G.pubDias=0;
+  G.pubToken=token;G.pubDias=0;gLikesCarga();
   if(pub.vence){const n=Math.ceil((Date.parse(pub.vence+'T23:59:59-06:00')-Date.now())/864e5);G.pubDias=Math.max(1,n)}
   ST.p={id:'pub'+String(token).slice(0,12),pub:true,titulo:d.titulo,config:pub.config||{}};ST.unico=true;ST.perfil={nombre:''};ST.favs=new Set();
   document.body.className='';document.body.removeAttribute('style');
   await vistaGaleria();
 }
-function gBajaUna(a){const l=ST.links[a.id];if(!l||!l.url)return;const x=document.createElement('a');x.href=l.url;x.rel='noopener';document.body.append(x);x.click();x.remove()}
+function gBajaUna(a){const l=ST.links[a.id];if(!l||!l.url)return;gEvento('descarga',a.id,1);const x=document.createElement('a');x.href=l.url;x.rel='noopener';document.body.append(x);x.click();x.remove()}
 function gVisorPublico(i){
   const v=ST.arch;let k=i;const lb=document.createElement('div');lb.className='glb';document.body.append(lb);document.body.style.overflow='hidden';
   const pinta=()=>{const a=v[k];lb.innerHTML='<div class="bar"><span>'+(k+1)+' / '+v.length+'</span><button id="pd">'+ic('dl')+'<span class="t">Descargar</span></button><button id="px" aria-label="Cerrar">'+ic('x')+'</button></div><div class="st"><button class="nv l" id="pl" aria-label="Anterior">'+ic('prev')+'</button><img alt="" src="'+esc(ST.links[a.id].urlVer)+'"><button class="nv r" id="pn" aria-label="Siguiente">'+ic('next')+'</button></div>'+(gMetaHtml(a)||'<div class="gmeta" style="opacity:0;min-height:44px"></div>');
