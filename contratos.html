@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#8B1A2A">
+<title>Tu convenio · Faro Studios</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--borg:#8B1A2A;--pizarra:#252528;--oro:#B8A06A;--marfil:#F5F2EE;--arena:#D9D2C4;--muted:#5f5c55;--line:rgba(37,37,40,.16);--body:'Lato',system-ui,-apple-system,'Segoe UI',sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 18px/1.6 var(--body);color:var(--pizarra);min-height:100vh;background:linear-gradient(180deg,var(--marfil) 0,var(--marfil) 8%,var(--arena) 100%) fixed;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-weight:400}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--oro);outline-offset:3px;border-radius:8px}
+.top{display:flex;justify-content:center;padding:34px 21px 13px}
+.top img{height:55px;width:auto}
+.wrap{max-width:760px;margin:0 auto;padding:13px 21px 89px}
+.card{background:#FBF9F4;border:1px solid var(--line);border-radius:21px;padding:34px 34px;box-shadow:0 13px 34px rgba(37,37,40,.14),0 3px 8px rgba(37,37,40,.08)}
+.center{text-align:center}
+.eyebrow{font-size:.9rem;letter-spacing:.18em;text-transform:uppercase;color:var(--borg);font-weight:700;margin-bottom:8px}
+h1{font-size:1.9rem;line-height:1.25;margin-bottom:13px;font-weight:700}
+.sub{color:var(--muted);margin-bottom:21px}
+.doc{max-height:55vh;overflow:auto;padding:21px 25px;border:1px solid var(--line);border-radius:13px;background:#fff;margin:21px 0;font-size:1rem;line-height:1.6}
+.doc h1{font-size:1.1rem;text-align:center;letter-spacing:.04em;margin:0 0 4px}
+.doc h1+h1{font-weight:400;font-size:1rem;margin-bottom:21px}
+.doc h2{font-size:1rem;margin:21px 0 8px;color:var(--borg)}
+.doc p{margin:0 0 10px;text-align:justify}
+.doc p.li{padding-left:13px}
+.fld{margin:0 0 13px;text-align:left}
+.fld label{display:block;font-weight:700;margin-bottom:5px}
+.fld input[type=text],.fld input[type=tel]{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:13px;background:#fff;font-size:1.05rem}
+.fld input:focus{border-color:var(--oro);outline:none}
+.chk{display:flex;gap:13px;align-items:flex-start;margin:21px 0;text-align:left}
+.chk input{width:24px;height:24px;margin-top:3px;accent-color:var(--borg);flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:16px 34px;font-weight:700;font-size:1.05rem;color:var(--marfil);background:linear-gradient(180deg,#a3243a,var(--borg));box-shadow:0 8px 21px rgba(139,26,42,.32);width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.oro{background:linear-gradient(180deg,#cdb77f,var(--oro));color:var(--pizarra);box-shadow:0 8px 21px rgba(184,160,106,.4)}
+.err{color:#a3243a;font-weight:700;min-height:1.6em;margin:8px 0}
+.ok{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 21px;border-radius:50%;background:var(--borg);color:var(--marfil);font-size:2rem;box-shadow:0 8px 21px rgba(139,26,42,.3)}
+.cs{margin:21px 0;padding:21px;border:1px solid var(--oro);border-radius:13px;background:#F7F4EE;text-align:left;font-size:.95rem;word-break:break-all}
+.cs b{display:inline-block;min-width:150px}
+.pie{text-align:center;color:var(--muted);font-size:.95rem;margin-top:21px}
+@media(max-width:560px){.card{padding:21px 18px}.doc{padding:16px 14px}.cs b{display:block}}
+</style>
+</head>
+<body>
+<header class="top"><img src="doc-logo-borgona.png" alt="Faro Studios"></header>
+<main class="wrap" id="app"><div class="card center"><p class="sub">Cargando tu convenio…</p></div></main>
+<script>
+const SBU='https://keivqvsgdfhthouzlqxo.supabase.co',SBK='sb_publishable_5nj3M7rjQs3phGU6u2uNqw_3tjTL6PE';
+const WA='https://wa.me/50252695592';
+const $=(s,r)=>(r||document).querySelector(s),APP=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOKEN=new URLSearchParams(location.search).get('c')||'';
+let C=null;
+
+async function rpc(fn,args){
+  const r=await fetch(SBU+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((j&&j.message)||'No se pudo completar. Intenta de nuevo.');
+  return j;
+}
+function cuerpo(bl){
+  return bl.map(b=>{
+    const lead=b.b?'<b>'+esc(b.b)+'</b>':'';
+    if(b.t==='t')return '<h1>'+esc(b.x)+'</h1>';
+    if(b.t==='h')return '<h2>'+esc(b.x)+'</h2>';
+    if(b.t==='li')return '<p class="li">'+lead+esc(b.x)+'</p>';
+    return '<p>'+lead+esc(b.x)+'</p>';
+  }).join('');
+}
+const fechaHora=iso=>iso?new Date(iso).toLocaleString('es-GT',{timeZone:'America/Guatemala',dateStyle:'long',timeStyle:'medium'}):'';
+
+function invalido(){
+  APP.innerHTML='<div class="card center"><p class="eyebrow">Faro Studios</p><h1>Enlace no válido</h1><p class="sub">Este enlace no existe o ya no está disponible. Escríbenos y te enviamos uno nuevo.</p><a class="btn oro" style="text-decoration:none" href="'+WA+'">Contactar por WhatsApp</a></div>';
+}
+function pantalla(){
+  let bl=[];try{bl=JSON.parse(C.texto)}catch(e){}
+  if(C.estado==='aceptado')return aceptado(bl);
+  APP.innerHTML='<div class="card"><div class="center"><p class="eyebrow">'+esc(C.numero)+'</p><h1>'+esc(C.titulo)+'</h1><p class="sub">Hola, '+esc(C.persona)+'. Lee el convenio completo y, si estás de acuerdo, acéptalo abajo. Podrás descargar tu copia en PDF.</p></div>'
+   +'<div class="doc" tabindex="0">'+cuerpo(bl)+'</div>'
+   +'<form id="f" novalidate><div class="fld"><label for="n">Nombre completo</label><input type="text" id="n" autocomplete="name" value="'+esc(C.persona)+'" required></div>'
+   +'<div class="fld"><label for="d">DPI</label><input type="text" id="d" inputmode="numeric" autocomplete="off" placeholder="0000 00000 0000" required></div>'
+   +'<div class="fld"><label for="t">Celular</label><input type="tel" id="t" autocomplete="tel" placeholder="5555 5555" required></div>'
+   +'<label class="chk"><input type="checkbox" id="ok"><span>He leído este convenio completo y lo acepto. Entiendo que mi aceptación queda registrada con mi nombre, DPI, celular, fecha, hora e IP.</span></label>'
+   +'<p class="err" id="e" role="alert"></p><button class="btn" id="b">Aceptar el convenio</button></form></div>'
+   +'<p class="pie">¿Dudas? <a href="'+WA+'">Escríbenos por WhatsApp</a></p>';
+  $('#f').onsubmit=async ev=>{
+    ev.preventDefault();const e=$('#e'),b=$('#b');e.textContent='';
+    if(!$('#ok').checked){e.textContent='Marca la casilla para aceptar el convenio.';return}
+    b.disabled=true;b.textContent='Guardando…';
+    try{
+      await rpc('cv_aceptar',{p_token:TOKEN,p_nombre:$('#n').value,p_dpi:$('#d').value,p_tel:$('#t').value});
+      C=await rpc('cv_ver',{p_token:TOKEN});pantalla();scrollTo(0,0);
+    }catch(x){e.textContent=x.message.replace(/^.*?:\s*/,'');b.disabled=false;b.textContent='Aceptar el convenio'}
+  };
+}
+function constanciaHTML(){
+  const r=(a,b)=>b?'<div><b>'+esc(a)+':</b> '+esc(b)+'</div>':'';
+  return r('Convenio',C.numero)+r('Aceptado por',C.firma_nombre)+r('DPI',C.firma_dpi)+r('Celular',C.firma_tel)+r('Fecha y hora (Guatemala)',fechaHora(C.aceptado_en))+r('Dirección IP',C.firma_ip)+r('Huella del convenio',C.hash_texto)+r('Huella de la aceptación',C.firma_hash);
+}
+function aceptado(bl){
+  APP.innerHTML='<div class="card center"><div class="ok" aria-hidden="true">✓</div><p class="eyebrow">'+esc(C.numero)+'</p><h1>Convenio aceptado</h1><p class="sub">Gracias, '+esc(C.firma_nombre||C.persona)+'. Tu aceptación quedó registrada el '+esc(fechaHora(C.aceptado_en))+'. Descarga tu copia para guardarla.</p>'
+   +'<button class="btn oro" id="dl">Descargar mi copia (PDF)</button><p class="err" id="e" role="alert"></p>'
+   +'<div class="cs"><b style="display:block;margin-bottom:8px">Constancia de aceptación</b>'+constanciaHTML()+'</div></div>';
+  $('#dl').onclick=descargar;
+}
+
+/* PDF directo, A4: se arma desde el mismo texto; el logo se inserta como PNG a resolución completa */
+const cargaJs=(ok,url)=>new Promise((res,no)=>{if(ok())return res();const s=document.createElement('script');s.src=url;s.onload=res;s.onerror=()=>no(new Error('No se pudo cargar el generador de PDF. Revisa tu conexión.'));document.head.append(s)});
+async function descargar(){
+  const b=$('#dl'),e=$('#e');b.disabled=true;b.textContent='Creando PDF…';e.textContent='';
+  let f=null;
+  try{
+    await cargaJs(()=>window.html2canvas,'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await cargaJs(()=>window.jspdf,'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    let bl=[];try{bl=JSON.parse(C.texto)}catch(x){}
+    const css='*{box-sizing:border-box}body{margin:0;background:#fff;color:#252528;font:400 14px/1.5 Lato,Arial,sans-serif}.pg{width:794px;padding:40px 56px 40px}.sp{height:62px}.cd h1{font:700 17px/1.3 Lato,Arial;text-align:center;margin:0 0 4px;letter-spacing:.04em}.cd h1+h1{font-weight:400;font-size:14px;margin-bottom:18px}.cd h2{font:700 14px Lato,Arial;margin:18px 0 6px;color:#8B1A2A}.cd p{margin:0 0 8px;text-align:justify}.cd p.li{padding-left:12px}.cs{margin-top:22px;padding:14px 16px;border:1px solid #B8A06A;border-radius:6px;background:#F7F4EE;font-size:11.5px;word-break:break-all}.cs h3{margin:0 0 8px;font:700 13px Lato,Arial}.cs div{padding:2px 0}';
+    f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-12000px;top:0;width:794px;height:1123px;border:0';document.body.append(f);
+    const r=(a,v)=>v?'<div><b>'+esc(a)+':</b> '+esc(v)+'</div>':'';
+    const cons='<div class="cs"><h3>Constancia de aceptación electrónica</h3>'+constanciaHTML()+'</div>';
+    await new Promise(ok=>{f.onload=ok;f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap"><style>'+css+'</style></head><body><div class="pg"><div class="sp"></div><div class="cd">'+cuerpo(bl)+'</div>'+cons+'</div></body></html>'});
+    const doc=f.contentDocument;try{await doc.fonts.ready}catch(x){}
+    await new Promise(ok=>setTimeout(ok,400));
+    const nodo=doc.querySelector('.pg'),W=794,H=Math.max(1123,Math.ceil(nodo.scrollHeight));
+    const logo=await new Promise(ok=>{const o=new Image();o.onload=()=>ok(o);o.onerror=()=>ok(null);o.src='doc-logo-borgona.png'});
+    const k=Math.max(2,Math.min(3.5,Math.sqrt(14e6/(W*H))));
+    const cv=await html2canvas(nodo,{scale:k,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W,windowHeight:H});
+    const pw=595.28,ph=841.89,pd=new jspdf.jsPDF({unit:'pt',format:'a4',orientation:'p',compress:true});
+    const alto=Math.round(cv.width*ph/pw),n=Math.ceil(cv.height/alto);
+    for(let i=0;i<n;i++){
+      const t=document.createElement('canvas');t.width=cv.width;t.height=alto;
+      const g=t.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);g.drawImage(cv,0,-i*alto);
+      if(i)pd.addPage();
+      pd.addImage(t.toDataURL('image/jpeg',.93),'JPEG',0,0,pw,ph,undefined,'FAST');
+    }
+    if(logo){const c0=document.createElement('canvas');c0.width=logo.naturalWidth;c0.height=logo.naturalHeight;c0.getContext('2d').drawImage(logo,0,0);const lh=40,lw=lh*logo.naturalWidth/logo.naturalHeight;pd.setPage(1);pd.addImage(c0.toDataURL('image/png'),'PNG',(pw-lw)/2,26,lw,lh)}
+    const nombre='Faro Studios - Convenio '+C.numero;
+    pd.setProperties({title:nombre,author:'Faro Studios'});pd.save(nombre+'.pdf');
+    b.textContent='Descargar mi copia (PDF)';
+  }catch(x){e.textContent=(x&&x.message)||'No se pudo crear el PDF.';b.textContent='Descargar mi copia (PDF)'}
+  finally{b.disabled=false;if(f)f.remove()}
+}
+
+(async()=>{
+  if(TOKEN.length<32)return invalido();
+  try{C=await rpc('cv_ver',{p_token:TOKEN});pantalla()}catch(e){invalido()}
+})();
+</script>
+</body>
+</html>
