@@ -3309,7 +3309,7 @@ async function rvPopOpen(iso,hover){
   let h;try{h=await rvHorasDia(iso)}catch(e){h=null}
   if(tok!==rvPopTok)return;body.textContent='';
   if(!h){body.append(mk('small','','No pudimos revisar las horas. Escríbenos por WhatsApp.'))}
-  else if(h.fm===0||rvStatus[iso]==='rojo'&&!h.free.length){body.append(mk('div','big red','Día reservado'),mk('small','','No quedan horas libres entre 8 am y 8 pm.'))}
+  else if(h.fm===0||rvStatus[iso]==='rojo'&&!h.free.length){body.append(mk('div','big red','Día reservado'))}
   else{
     body.append(mk('div','big','Disponible'),rvStrip(h,'tl'));
     const tk=mk('div','tk');['8 am','12 pm','4 pm','8 pm'].forEach(x=>tk.append(mk('span','',x)));body.append(tk);
