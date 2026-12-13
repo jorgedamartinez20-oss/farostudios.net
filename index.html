@@ -3309,9 +3309,9 @@ async function rvPopOpen(iso,hover){
   if(!h){body.append(mk('small','','No pudimos revisar las horas. Escríbenos por WhatsApp.'))}
   else if(h.fm===0||rvStatus[iso]==='rojo'&&!h.free.length){body.append(mk('div','big red','Día reservado'),mk('small','','No quedan horas libres entre 8 am y 8 pm.'))}
   else{
-    body.append(mk('div','big',rvHrs(h.fm)+' libres de 12 h'),rvStrip(h,'tl'));
+    body.append(mk('div','big','Disponible'),rvStrip(h,'tl'));
     const tk=mk('div','tk');['8 am','12 pm','4 pm','8 pm'].forEach(x=>tk.append(mk('span','',x)));body.append(tk);
-    const rg=mk('div','rg');h.free.forEach(r=>rg.append(mk('span','',rvH12(r[0])+' – '+rvH12(r[1]))));body.append(rg);
+    const rg=mk('div','rg');h.free.forEach(r=>rg.append(mk('span','','De '+rvH12(r[0])+' a '+rvH12(r[1]))));body.append(rg);
   }
   if(iso<rvMinDate()){
     body.append(mk('small','','Falta menos de 7 días: la reserva en la web no está disponible para esta fecha. Escríbenos y lo acomodamos.'));
@@ -3357,7 +3357,7 @@ function rvPick(iso){
   if(dow===0||dow===6)notes.push('Los fines de semana hay alta demanda de trabajo. Puedes agendar y te confirmamos; podría atenderte otra persona de nuestro equipo.');
   if(rvStatus[iso]==='amarillo'&&dow!==0&&dow!==6)notes.push('Ese día hay otras producciones en agenda. Elige tu hora y revisamos que no se empalme.');
   const nb=$('#rv-day-note');nb.hidden=!notes.length;nb.textContent=notes.join(' ');
-  rvHorasDia(iso).then(h=>{if($('#rv-fecha').value!==iso||!h.free.length)return;nb.hidden=false;nb.textContent=['Horas libres ese día: '+h.free.map(r=>rvH12(r[0])+' a '+rvH12(r[1])).join(' · ')+'.'].concat(notes).join(' ')}).catch(()=>{});
+  rvHorasDia(iso).then(h=>{if($('#rv-fecha').value!==iso||!h.free.length)return;nb.hidden=false;nb.textContent=['Disponible '+h.free.map(r=>'de '+rvH12(r[0])+' a '+rvH12(r[1])).join(' y ')+'.'].concat(notes).join(' ')}).catch(()=>{});
   rvCalRender();rvClock();rvCheckSlot();
   if(!reduce)$('#rv-clock').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
