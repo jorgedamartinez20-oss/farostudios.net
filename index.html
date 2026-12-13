@@ -458,6 +458,8 @@ section[id]{scroll-margin-top:84px}
 .btn:has(svg use[href="#i-wa"]),.wa-go{background:var(--wa)!important;color:#fff!important;border-color:var(--wa)!important}
 @media (hover:hover){.btn:has(svg use[href="#i-wa"]):hover,.wa-go:hover{background:#1EBE5A!important;border-color:#1EBE5A!important}
 }
+/* en Cotizar y Agendar no se muestra el WhatsApp flotante (ni su globo): la persona está llenando un formulario */
+html[data-page="reservas"] .wa-wrap,html[data-page="cotizar"] .wa-wrap{display:none!important}
 .wa-wrap{position:fixed;z-index:60;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:52px;height:52px}
 .wa-wrap .wa{position:relative;right:auto;bottom:auto;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--wa)!important;color:#fff!important;border:0!important;box-shadow:0 10px 26px -6px rgba(7,94,84,.6),0 3px 8px rgba(0,0,0,.25);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;animation:waPulse 3.2s ease-out infinite}
 .wa-wrap.drag .wa{cursor:grabbing;animation:none;transform:scale(1.06)}
